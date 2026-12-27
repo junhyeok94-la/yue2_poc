@@ -300,5 +300,5 @@ const takeAudio=(()=>{
     if(start)play();
     return a
   }
-  return {mount,stop}
+  return {mount,stop,envelope}
 })();

@@ -151,8 +151,12 @@ async function run(browser){
  assert.match(await page.innerText('#jobs'),/마지막 확인/)
  assert.equal(requests,1)
  const poll=async()=>{
-   await page.waitForFunction(()=>!polling)
-   await page.evaluate(()=>poll())
+   // Start the manual refresh in the same browser turn as the idle check.
+   await page.waitForFunction(async()=>{
+     if(polling)return false
+     await poll()
+     return true
+   })
  }
  offline=false
  await poll()

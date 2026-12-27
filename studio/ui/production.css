@@ -1,0 +1,86 @@
+/* Album workbench */
+#other:has(.recordTabs){padding-top:6px;padding-inline:max(32px,calc(50% - 475px))}
+#other .recordNav button,#other .recordControls button,#other .recordNav .sub{font-size:13px;margin-block:0}
+#other .recordNav button:first-child{padding-left:0}
+#other .albumHead{gap:30px;padding:18px 0 26px}
+#other .albumHead .art{width:min(186px,40vw);box-shadow:0 4px 18px #12332710}
+#other .albumHead h1{font-size:clamp(24px,3.4vw,36px);line-height:1.25;margin:6px 0}
+#other .albumHead .sub{margin:8px 0}
+.recordTabs{border-bottom:1px solid var(--line);gap:12px}
+.recordTabs button:not(.primary){border-radius:0;border-bottom:3px solid transparent;font-size:16px;padding:14px 6px 11px;font-weight:600;color:var(--muted)}
+.recordTabs button[aria-pressed=true]{border-bottom-color:var(--green);color:var(--green)}
+.recordTabs small{color:inherit;font:600 13px 'Segoe UI',sans-serif;margin-left:5px}
+.recordTabs button.primary{font-size:14px}
+.recordTools{padding-top:16px;gap:6px}
+.recordTools h2{font-size:18px;margin:0}
+.recordTools button,.planRow button{font-size:14px}
+.recordTrack{padding:15px 0 20px;border-bottom:1px solid var(--line)}
+.recordTrackTop{gap:7px;flex-wrap:nowrap}
+.recordTrackTop .meta{min-width:0}
+.recordTrackTop small,.recordTrackTop strong{display:block}
+.recordTrackTop strong{font-size:17px}
+.recordTrackTop button{padding:6px 9px}
+.recordTrackTop .accent{font-size:22px}
+.grip{cursor:grab;color:var(--muted);font-size:19px}
+.recordTrack.dropHere{box-shadow:inset 0 2px var(--green);background:var(--wash)}
+#other .recordTrack audio{margin:10px 0 12px;width:100%}
+.recordControls{gap:6px}
+.recordControls button{padding:6px 10px}
+.emptyRecord{text-align:center;padding:44px 0}
+.recordBrief,.recordContext{margin-top:20px;background:var(--wash);border-radius:14px;padding:16px 20px}
+.recordBrief p,.recordContext p{font-size:14px;margin:5px 0;line-height:1.7}
+.recordBrief button,.recordContext button{font-size:13px;padding:6px 8px}
+#pages .recordContext{margin:0 0 18px;padding:13px 16px;background:var(--mist)}
+.recordContext small,.recordContext strong,.mixRow small,.mixResult small,.planRow strong{display:block}
+.recordContext .row{margin-top:8px}
+.planRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:20px 0}
+.planRow>div:first-child{flex:1;min-width:min(230px,100%)}
+.planRow strong{font-size:18px}
+.planRow .pre{font-size:14px;margin:4px 0}
+#other .planRow .sub{margin:0}
+.removedRecords{margin-top:32px}
+.compareSources{align-items:stretch}
+.compareSources button{display:block;text-align:left;flex:1;min-width:120px;border:1px solid var(--line);padding:14px}
+.compareSources small,.compareSources strong{display:block}
+.compareSources button[aria-pressed=true]{background:var(--mist);border-color:var(--green)}
+#editor:has(.mixDesk),#editor:has(.finishPanel){width:min(670px,95%);padding:22px}
+#editor .mixDesk{min-height:0}
+.mixList{max-height:39dvh;overflow:auto;scrollbar-width:thin}
+.mixRow{display:grid;grid-template-columns:minmax(0,1fr) 115px 122px;gap:9px;align-items:center;padding:13px 6px 13px 0;border-top:1px solid var(--line)}
+.mixRow>.row{grid-column:1/-1;gap:6px}
+.mixRow button,.finishPanel button:not(.primary){font-size:13px;padding:7px 11px}
+.mixRow .field input,.mixRow .field select,.cutFields .field input{padding:8px 10px}
+.auditionPlayer small{display:block;margin-bottom:6px;color:var(--green)}
+.auditionPlayer:has(audio[hidden]):has(small:empty){display:none}
+.mixDesk .end,.finishPanel .end{margin-top:0}
+.cutWave{width:100%;height:90px;border-radius:9px;cursor:crosshair;display:block}
+.cutFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cutFields button.accent{background:var(--wash);display:block;width:100%;margin-top:6px}
+.recordNav .push{margin-left:auto}
+#other .recordNav{justify-content:space-between}
+.editSummary{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.montage{border-bottom:1px solid var(--line);padding:10px 0}
+.montage label{display:flex;align-items:center;gap:10px;flex:1}
+.montage small{display:block}
+@media(max-width:650px){
+  #other:has(.recordTabs){padding-inline:16px}
+  #other .albumHead{gap:14px;padding:12px 0 18px}
+  #other .albumHead .art{width:min(27vw,130px)}
+  #other .albumHead .row{margin-top:10px;gap:4px}
+  #other .albumHead button,.recordTools button,.recordTrackTop button,.planRow button{font-size:13px;padding:6px 8px}
+  .recordTabs{gap:4px}
+  .recordTabs button:not(.primary){font-size:14px;padding:12px 3px}
+  .recordTabs button.primary{font-size:13px;padding:8px}
+  .recordTrackTop{gap:2px}
+  .recordTrackTop .grip{display:none}
+  .recordTrackTop strong{font-size:15px}
+  .recordTrackTop small{font-size:12px}
+  .recordTrackTop .push{white-space:nowrap}
+  .cutFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mixRow{grid-template-columns:1fr 1fr}
+  .mixRow>div:first-child{grid-column:1/-1}
+  .mixRow button{padding:6px 8px;font-size:12px}
+  #editor:has(.mixDesk),#editor:has(.finishPanel){padding:16px}
+  .cutWave{height:60px}
+  .planRow .row{gap:4px}
+}

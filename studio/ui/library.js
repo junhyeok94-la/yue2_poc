@@ -34,6 +34,7 @@ function listView(kind){
     }
     button(actions,artist?'관리':'음반 열기',()=>artist?artistView(d):albumView(d),'choice')
   }
+  if(!artist)removedRecords(page);
   if(!list.children.length)node(list,'p',artist?'첫 가수의 이름과 목소리 소개를 남겨보세요.':'기획 중인 음반도 만들 수 있어요. 채택한 곡은 나중에 담아도 돼요.','sub')
 }
 function artistForm(d){
@@ -169,9 +170,11 @@ function albumForm(d,track){
   }
   refresh();
   const type=select(p,'유형',{'정규 앨범':'정규 앨범','EP':'EP','싱글':'싱글','컴필레이션':'컴필레이션'},b.type);
-  const intro=field(p,'소개와 프로듀싱 방향',b.intro,true);
+  const intro=field(p,'음반 소개',b.intro,true);
+  const direction=field(p,'음반 전체 디렉',b.direction||'',true);direction.maxLength=2000;
+  node(p,'small','음반 소개는 가사집에, 전체 디렉은 연결한 곡 노트에 표시해요.');
   ok(p,'저장',async()=>{
-    b.title=name.value.trim();b.artist=artist.value;b.type=type.value;b.intro=intro.value;
+    b.title=name.value.trim();b.artist=artist.value;b.type=type.value;b.intro=intro.value;b.direction=direction.value.trim();
     if(track)b.tracks.push(track);
     const entry={id:id(),kind:'album',rev:0,...d,body:b};
     if(d)recheck(b);
@@ -182,16 +185,15 @@ function recheck(b){
   if(['발매 예정','발매 완료'].includes(b.stage))b.stage='변경 검토';
   delete b.exportKey
 }
-async function albumSave(d){
-  recheck(d.body);await save(d);albumView(d)
-}
 function addToRecord(ref){
   const p=modal('채택본을 담을 음반');
   button(p,'＋ 새 음반',()=>albumForm(null,ref),'choice');
   for(const d of items('album')){
     const has=d.body.tracks.includes(ref);
-    button(p,d.body.title+(has?' · 이미 수록됨':''),async()=>{
-      d.body.tracks.push(ref);await albumSave(d);$('editor').close()
+    const current=onRecord(d.body,refTake(ref).song);
+    button(p,d.body.title+(has?' · 이미 수록됨':current?' · 기존 수록본 비교':''),async()=>{
+      if(current)return replaceTrack(d,current,ref);
+      await updateRecord(d,b=>b.tracks.push(ref));$('editor').close()
     },'list').disabled=has
   }
 }
@@ -199,14 +201,18 @@ function chooseMusic(d){
   const p=modal('채택한 녹음에서 추가');
   const songs=items('song').filter(x=>x.body.chosen&&!d.body.tracks.includes(x.body.chosen));
   if(!songs.length)node(p,'p','작업실에서 테이크를 채택하면 여기에 나타나요.');
-  for(const s of songs)button(p,caption(s.body),async()=>{
-    d.body.tracks.push(s.body.chosen);await albumSave(d);$('editor').close()
-  },'list')
+  for(const s of songs){
+    const current=onRecord(d.body,s.id);
+    button(p,caption(s.body)+(current?' · 기존 수록본 비교':''),async()=>{
+      if(current)return replaceTrack(d,current,s.body.chosen);
+      await updateRecord(d,b=>b.tracks.push(s.body.chosen));$('editor').close()
+    },'list')
+  }
 }
 function credit(ref){
   const t=refTake(ref);
   if(version(ref)==='mix'&&t.output.mix.ensemble)
-    return t.output.mix.ensemble.singers.map(s=>s.name+' ('+s.role+' v'+s.version+')').join(' · ');
+    return t.output.mix.ensemble.singers.map(s=>s.name+' ('+s.role+' v'+s.version+')').join(' · ')||'반주';
   const b=docs.find(d=>d.id===t.song).body;
   return version(ref)==='mix'?voiceName(b)+' '+voiceVersion(b.voice):'원곡 · 가수 미지정'
 }
@@ -219,8 +225,7 @@ function trackForm(d,ref){
   const trim=field(p,'목표 음량 보정 (−12 ~ +12 dB)',current.trim||0);trim.type='number';trim.step=.5;
   ok(p,'저장',async()=>{
     if(Math.abs(Number(trim.value))>12)throw Error('보정값을 확인해 주세요.');
-    b.settings[ref]={title:title.value,credit:who.value,lyrics:lyrics.value,trim:Number(trim.value)};
-    await albumSave(d)
+    await updateRecord(d,b=>b.settings[ref]={...current,title:title.value,credit:who.value,lyrics:lyrics.value,trim:Number(trim.value)})
   })
 }
 function release(d){
@@ -248,69 +253,6 @@ function release(d){
 }
 function zipLink(q,key){
   const a=node(q,'a','음반 ZIP ↓','choice');a.href='/exports/'+key+'/album.zip';a.download='album.zip'
-}
-async function masterAlbum(d,canvas){
-  const b=d.body,p=modal('마스터링과 출력');
-  const target=select(p,'목표 음량',{'-14':'−14 LUFS','-16':'−16 LUFS','-18':'−18 LUFS'},String(b.level));
-  node(p,'p','곡별 게인을 조정하고 피크 여유를 확보해요. 원본은 유지하며 44.1 kHz 24비트 WAV, 커버, 가사집, 제작 정보를 새 폴더에 저장해요.');
-  const state=node(p,'p','','accent');state.setAttribute('role','status');
-  const run=ok(p,'마스터 출력',async()=>{
-    state.textContent='음량과 피크를 분석하고 있어요…';
-    state.classList.add('row');pulse(state);
-    try{
-      await canvas.ready;
-      if(canvas.failed)throw Error('커버 사진을 확인해 주세요.');
-      const coverFile=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-      const {asset}=await api('/upload',coverFile);
-      b.level=Number(target.value);
-      for(const ref of b.tracks)b.settings[ref]={credit:credit(ref),...b.settings[ref]};
-      recheck(b);await save(d);
-      const revision=d.rev;
-      const out=await api('/export',{id:d.id,rev:revision,cover:asset});
-      if(d.rev!==revision)throw Error('작업 중 음반이 바뀌었어요. 다시 출력해 주세요.');
-      b.exportKey=out.key;await save(d);
-      if(screen==='album'&&p.isConnected)albumView(d);
-      state.textContent='출력 완료';run.hidden=true;zipLink(p,out.key);
-      for(const t of out.tracks)node(p,'p',t.title+' · '+t.master.measuredLUFS+' LUFS · '+t.master.peakDBTP+' dBTP','sub');
-      return false
-    }catch(e){state.textContent='출력하지 못했어요.';throw e}
-  })
-}
-function albumView(d){
-  navigate('album','음반 제작');
-  const b=d.body;
-  button(page,'← 내 음반',()=>listView('album'),'accent');
-  const head=row(page,'albumHead'),canvas=cover(head,b,true),meta=node(head,'div','','meta');
-  node(meta,'small',b.type+'　·　'+b.stage);
-  node(meta,'h1',b.title);node(meta,'p',b.artist);node(meta,'p',b.intro,'pre sub');
-  const tools=row(meta);button(tools,'정보와 커버',()=>albumForm(d),'choice');button(tools,'발매 관리',()=>release(d),'choice');
-  const h=row(page,'thin');node(h,'h2','수록곡　'+b.tracks.length);button(h,'＋ 곡 추가',()=>chooseMusic(d),'push choice');
-  b.tracks.forEach((ref,i)=>{
-    const n=node(page,'article','','thin'),r=row(n),t=refTake(ref),info=b.settings[ref]||{};
-    const lead=button(r,b.lead===ref?'★':'☆',()=>{b.lead=b.lead===ref?'':ref;return albumSave(d)},'accent');
-    lead.ariaLabel=(i+1)+'번 타이틀곡 지정';
-    node(r,'strong',(i+1)+'. '+(info.title||t.input.title));
-    node(r,'small',info.credit??credit(ref));node(r,'small',clock(t.output[version(ref)].seconds),'push');
-    const a=player(n,'/audio/'+ref);
-    a.onended=()=>{const next=all('#other article audio')[i+1];if(next)next.play()};
-    const controls=row(n);
-    if(b.exportKey)button(controls,'마스터 듣기',e=>{
-      const time=a.currentTime;
-      a.src=a.src.includes('/exports/')?'/audio/'+ref:'/exports/'+b.exportKey+'/'+String(i+1).padStart(2,'0')+'.wav';
-      e.currentTarget.textContent=a.src.includes('/exports/')?'원본 듣기':'마스터 듣기';a.currentTime=time;a.play()
-    },'accent');
-    button(controls,'가사와 크레딧',()=>trackForm(d,ref),'choice');
-    for(const step of [-1,1])button(controls,step<0?'↑':'↓',()=>{
-      b.tracks.splice(i,1);b.tracks.splice(i+step,0,ref);return albumSave(d)
-    }).disabled=!b.tracks[i+step];
-    button(controls,'빼기',async()=>{
-      if(!confirm('수록 목록에서 뺄까요? 원곡은 유지돼요.'))return;
-      b.tracks.splice(i,1);if(b.lead===ref)b.lead='';delete b.settings[ref];await albumSave(d)
-    },'push')
-  });
-  const end=row(page,'end');
-  if(b.exportKey)zipLink(end,b.exportKey);
-  button(end,'마스터링과 출력',()=>masterAlbum(d,canvas),'primary').disabled=!b.tracks.length
 }
 $('artistTab').onclick=()=>listView('artist');
 $('albumTab').onclick=()=>listView('album');

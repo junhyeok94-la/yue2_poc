@@ -77,6 +77,24 @@ def validate(kind, doc):
         rows = doc.get("tracks", [])
         require(isinstance(rows, list) and len(rows) == len(set(rows)))
         require(not doc.get("lead") or doc["lead"] in rows)
+        plans=doc.get("plans",[])
+        require(isinstance(plans,list) and isinstance(doc.get("direction",""),str)
+                and len(doc.get("direction",""))<=2000)
+        seen=set()
+        for p in plans:
+            require(isinstance(p,dict) and ID.fullmatch(p["id"]) and p["id"] not in seen
+                    and isinstance(p["title"],str) and p["title"].strip() and len(p["title"])<=100
+                    and isinstance(p["role"],str) and len(p["role"])<=1000
+                    and (not p.get("song") or ID.fullmatch(p["song"])),"트랙 기획을 확인해 주세요.")
+            seen.add(p["id"])
+        linked=[p["song"] for p in plans if p.get("song")]
+        require(len(set(linked))==len(linked),"이미 연결된 초안이에요.")
+        for ref in rows:
+            config=doc.get("settings",{}).get(ref,{})
+            level=config.get("trim",0)
+            amount=config.get("compression",0)
+            require(type(amount) is int and amount in (0,1,2) and type(level) in (int,float)
+                    and -12<=level<=12,"수록곡의 음량과 압축을 확인해 주세요.")
 
 
 def previous():
@@ -191,6 +209,12 @@ class Studio:
         if kind == "song" and body.get("chosen"):
             Studio.audio_row(db, body["chosen"], ident)
         if kind == "album":
+            previous={p["id"]:p.get("song") for p in prior.get("plans",[])} if old else {}
+            for p in body.get("plans",[]):
+                linked=p.get("song")
+                if linked and previous.get(p["id"])!=linked:
+                    require(db.execute("SELECT 1 FROM docs WHERE kind='song' AND id=?",(linked,)).fetchone()
+                            and not self.hidden(db,linked),"작업실 초안을 확인해 주세요.")
             for ref in body.get("tracks", []):
                 Studio.audio_row(db, ref)
         db.execute("""INSERT INTO docs VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
@@ -321,6 +345,7 @@ class Studio:
                     require(parent.endswith("/original"), "파트를 나눌 원곡이 필요해요.")
                     original=self.audio_row(db,parent,song)
                     old_item=json.loads(original["input"])
+                    require(not old_item.get("finish"),"다듬기 전 원곡에 파트를 배정해 주세요.")
                     meta=json.loads(original["output"])["original"]
                     item=dict(old_item,parent=parent,imported=False,revisionId=rev,parentHash=meta["sha256"])
                     item.pop("keepBacking",None)
@@ -354,6 +379,7 @@ class Studio:
                 original = self.audio_row(db, parent)
                 require(parent.endswith("/original") and body["voice"])
                 old_item = json.loads(original["input"])
+                require(not old_item.get("finish"),"다듬기 전 원곡에 목소리를 입혀 주세요.")
                 require(body["lyrics"] == old_item["lyrics"] and body["style"] == old_item["style"],
                         "원곡과 초안의 가사 또는 스타일이 달라요.")
                 metadata = json.loads(original["output"])["original"]

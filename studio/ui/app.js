@@ -196,7 +196,10 @@ function syncPanels(){
   syncRibbon()
 }
 for(const media of [railOverlay,noteOverlay])media.addEventListener?.('change',syncPanels);
-$('editor').addEventListener('close',syncPanels);
+$('editor').addEventListener('close',()=>{
+  if(!$('editor').open)for(const a of all('#editor audio'))if(!a.paused)a.pause();
+  syncPanels()
+});
 function rail(){
   const list=$('drafts');list.replaceChildren();
   const songs=items('song');$('history').hidden=!songs.length;
@@ -402,6 +405,7 @@ function quick(){
 }
 function notes(){
   const s=song(),p=$('pages');p.replaceChildren();
+  albumContext(p);
   if(notebookTop(p,s))return;
   const band=row(p);node(band,'h3','목소리');button(band,voiceName(s),pickSinger,'push accent');
   const style=row(p);node(style,'h3','전체 스타일');button(style,'편집',()=>editStyle(),'push accent');
@@ -744,11 +748,11 @@ async function control(t,action){
   await poll()
 }
 function refLabel(ref){
-  if(version(ref)!=='mix')return '원곡';
-  const take=refTake(ref),cast=take?.output.mix?.ensemble;
-  if(cast)return cast.singers.map(s=>s.name).join(' × ');
+  const take=refTake(ref),cast=take?.output.mix?.ensemble,edit=take?.input.finish?' · 편집본':'';
+  if(version(ref)!=='mix')return '원곡'+edit;
+  if(cast)return (cast.singers.map(s=>s.name).join(' × ')||'반주')+edit;
   const b=take?.input.voice?take.input:song();
-  return voiceName(b)+' '+voiceVersion(b.voice)
+  return voiceName(b)+' '+voiceVersion(b.voice)+edit
 }
 let compareRefs=null,starredOnly=false;
 const audioRefs=()=>myTakes().flatMap(t=>['original','mix'].filter(v=>t.output[v]).map(v=>t.id+'/'+v));
@@ -996,14 +1000,22 @@ function playRef(ref,start,at=0){
   node(saveBar,'div').id='adopt';adoption();
   node(p,'div').id='marks';marks();
   const r=row(box,'takeExtras');
+  if(!working(t))button(r,'시작·끝 다듬기',()=>finishTake(ref),'choice');
+  const edit=t.input.finish;
+  if(edit){
+    button(r,'편집 전 듣기',()=>playRef(edit.source,true,a.currentTime+edit.start),'choice');
+    const link=node(r,'a','편집본 WAV ↓','choice');
+    link.href='/audio/'+ref;link.download=caption(s)+'-'+n+'-편집본.wav';
+    node(sheet,'small','편집 범위 '+edit.start.toFixed(2)+' – '+edit.end.toFixed(2)+'초 · 페이드 인 '+edit.fadeIn+'초 / 아웃 '+edit.fadeOut+'초')
+  }
   if(!working(t)&&t.input.lyrics?.trim()&&typeof ensembleEditor==='function'){
-    button(r,t.input.ensemble?'파트·타이밍 수정':'피처링·듀엣',()=>ensembleEditor(t),'choice accent');
+    if(!edit)button(r,t.input.ensemble?'파트·타이밍 수정':'피처링·듀엣',()=>ensembleEditor(t),'choice accent');
     if(version(ref)==='mix'&&t.output.mix.ensemble){
       ensemblePlayer(p,t,a);
       saveBar.before(p.querySelector('.partSolo'))
     }
   }
-  if(version(ref)==='original')button(r,'목소리 입히기',()=>revoice(t),'choice');
+  if(!edit&&version(ref)==='original')button(r,'목소리 입히기',()=>revoice(t),'choice');
   if(!t.input.ensemble&&t.output.original?.score&&!t.input.performance&&s.cues?.length)button(r,'구간 디렉으로 비교',()=>{
     const q=modal('구간 디렉으로 비교');
     node(q,'p','현재 디렉을 Gemma가 해석해 '+n+'번의 스타일과 ABC 악보에 반영해요. 가사, 가수와 시드는 유지하고 별도 테이크로 생성해요.');
@@ -1011,7 +1023,7 @@ function playRef(ref,start,at=0){
     node(q,'small','실험 기능 · 음표 길이와 쉼표는 근사값이에요. 가창·악기 지시와 실제 소리는 다를 수 있어요.');
     ok(q,'디렉 테이크 만들기',()=>generate({direct:t.id}))
   },'choice');
-  if(t.input.directedFrom){
+  if(!edit&&t.input.directedFrom){
     const base=myTakes().findIndex(x=>x.id===t.input.directedFrom);
     if(base>=0)button(r,(base+1)+'번 원본 듣기',()=>{
       const old=myTakes()[base];
@@ -1022,6 +1034,7 @@ function playRef(ref,start,at=0){
   $('repeatTake')?.remove();
   const repeat=button(null,n+'번 입력으로 재생성',()=>{
     const q=modal(n+'번 입력으로 재생성');
+    if(edit)node(q,'p','다듬기 전 녹음의 가사 전체를 사용해요.','accent');
     if(t.input.ensemble)node(q,'p','참여 가수와 줄 배정은 유지하고 시작 시점은 다시 맞춰요.','accent');
     node(q,'p',n+'번에 보낸 가사와 스타일 그대로 새로 생성해요. 지금 편집 중인 초안과 채택곡은 유지해요.');
     ok(q,'새 테이크 만들기',()=>generate({repeat:t.id}))
@@ -1085,7 +1098,8 @@ function adoption(){
     node(p,'p','채택본 · '+n+'번 '+refLabel(s.chosen),'accent');
     const r=row(p),link=node(r,'a','채택본 WAV ↓','choice');
     link.href='/audio/'+s.chosen;link.download=caption(s)+'-'+n+'-'+refLabel(s.chosen)+'.wav';
-    button(r,'음반에 담기',()=>addToRecord(s.chosen),'choice')
+    button(r,'음반에 담기',()=>addToRecord(s.chosen),'choice');
+    for(const d of relatedAlbums(doc.id))button(r,'〈'+d.body.title+'〉로 돌아가기',()=>albumView(d),'accent')
   }
 }
 function mark(ref,at,old){
@@ -1104,6 +1118,7 @@ function mark(ref,at,old){
 function marks(){
   $('player')?.refreshPins?.();
   const p=$('marks');p.replaceChildren();
+  if(markedClips().length>=2)button(p,'기억한 구간 이어 듣기',playMarks,'accent');
   for(const m of song().marks.filter(m=>m.ref===selected)){
     const r=row(p);
     button(r,(loop===m?'반복 해제　':'')+clock(m.at)+(m.end?' – '+clock(m.end)+' ↻':'')+'　'+(m.text||refTake(selected).input.lyrics.split('\n')[m.line]||'여기부터'),()=>{

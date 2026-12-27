@@ -14,6 +14,7 @@ import voice_jobs
 import vocal_review
 import knowledge
 import album
+import finish
 import archives
 import store
 from director import chat, MODEL
@@ -133,6 +134,12 @@ class Handler(BaseHTTPRequestHandler):
                 require(self.headers.get_content_type()=="application/json")
                 data = json.loads(self.rfile.read(size))
                 require(isinstance(data,dict))
+                if path=="/audition":
+                    audio=finish.audition(self.server.app,data)
+                    self.headers_for(200,"audio/wav",len(audio))
+                    self.end_headers()
+                    self.wfile.write(audio)
+                    return
                 return self.respond(self.action(path,data))
             return self.read(path)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
@@ -238,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=="/lyric-data":
             from lyric_library.build import payload
             return self.respond(payload())
-        if path in ("/","/app.js","/archives.js","/ensemble.js","/ensemble.css","/direction.js","/library.js","/voice-training.js","/sample.js","/notebook.js","/studio.css","/icons.js","/app.css","/notebook.css"):
+        if path in ("/","/app.js","/archives.js","/ensemble.js","/ensemble.css","/production.js","/production.css","/finish.js","/direction.js","/library.js","/voice-training.js","/sample.js","/notebook.js","/studio.css","/icons.js","/app.css","/notebook.css"):
             file = HERE / "ui" / (path[1:] or "index.html")
             return self.file(file, "text/javascript" if file.suffix == ".js" else None)
         if path == "/state":
@@ -322,6 +329,22 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/song-purge":
             require(isinstance(d.get("songs"),dict))
             return app.purge_songs(d["songs"])
+        if path == "/finish":
+            return finish.save_take(app,d)
+        if path == "/plan-song":
+            with app.db() as db:
+                entry=db.execute("SELECT rev,body FROM docs WHERE kind='album' AND id=?",(d["album"],)).fetchone()
+                require(entry and entry["rev"]==d["rev"],"음반을 다시 열어 주세요.")
+                record=json.loads(entry["body"])
+                plan=next((p for p in record.get("plans",[]) if p["id"]==d["plan"]),None)
+                require(plan and not record.get("hidden") and not plan.get("song"),"연결된 곡을 확인해 주세요.")
+                song=uid()
+                body=d["body"]
+                require(not body.get("chosen") and body["title"]==plan["title"])
+                app.save(db,song,"song",0,body)
+                plan["song"]=song
+                rev=app.save(db,d["album"],"album",entry["rev"],record)
+                return dict(song=song,rev=rev,body=record)
         if path == "/export":
             return album.export(app,d)
         if path == "/generate":
