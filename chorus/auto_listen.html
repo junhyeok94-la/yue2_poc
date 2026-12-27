@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자동 가창 비교 · 한 소절</title>
+<style>
+*{box-sizing:border-box}body{max-width:960px;width:92%;margin:0 auto 60px;color:#212725;background:#f7f6f1;font:15px/1.6 'Malgun Gothic',sans-serif;letter-spacing:-.035em}header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #ccc}strong{font-size:21px}strong:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,#c04c2d 0 5px,transparent 5px 9px);width:26px;height:21px;transform:skew(-14deg);margin-right:11px}small,p{color:#62655e;font-size:13px}h1{font-size:clamp(28px,4vw,43px);letter-spacing:-.075em;line-height:1.2;margin:28px 0 8px}button,a{color:inherit;font:inherit;font-weight:600;letter-spacing:inherit;padding:10px 14px;background:transparent;border:1px solid #ccc;cursor:pointer}button:hover{background:#e6e6dc}button.on{background:#222826;color:white}button.on small{color:#d0d6cd}#tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:6px;margin:20px 0 15px}#tracks button{text-align:left;font-size:17px}small{display:block;font-weight:400}#tracks b{font:14px monospace;color:#c84721;display:block;margin-bottom:9px}#tracks .on b{color:#ff976f}.deck{background:#212826;color:white;padding:20px;margin-top:15px}#play{background:#ee825b;color:#211f1d;border:0;min-width:80px}.deck input{width:100%;margin:20px 0 6px;accent-color:coral}.deck button:hover,.deck button.on{background:#fff;color:black}#clock{font:14px monospace}a{border:0;padding:4px 0;font-size:13px}#mode{display:flex;flex-wrap:wrap;gap:4px}.lyric{font:clamp(18px,2vw,24px)/1.6 Batang,serif;margin:20px 0}.note{border-top:1px solid #ccc;padding-top:13px}#status{color:#a3381c;min-height:22px}button:disabled{opacity:.5;cursor:default}
+</style>
+<header><strong>한 소절</strong><small>서윤　/　자동 가창 실험</small></header>
+<h1>같은 허밍, 다른 가창</h1>
+<small>시범 11.40초　·　같은 네 줄　·　음절 위치 수동 보정 없음</small>
+<div class="lyric">나는 괜찮아　/　이제는　/　너 없이도 잘 지내　/　정말</div>
+<div id="tracks"></div>
+<div class="row"><div id="mode"><button>생성 원본</button><button>보컬만</button><button>서윤 RVC</button></div><button id="raw">내 허밍</button></div>
+<div class="deck"><div class="row"><button id="play">▶ 재생</button><b id="name"></b><span id="clock"></span></div>
+<input type="range" min="0" step=".01" value="0" id="seek" aria-label="재생 위치">
+<div class="row"><button id="back">처음부터</button><button id="loop">첫 11.4초 반복</button><a id="save" download>WAV 저장</a></div></div>
+<p id="status" role="status"></p>
+<p>재생 중 숫자 키로 모델을 바꾸면 같은 초에서 이어집니다. 가사가 시작되는 시점은 다를 수 있습니다. 스페이스로 재생·정지합니다. 음량 보정은 듣기에만 적용합니다.</p>
+<p class="note">YuE2와 ACE-Step은 생성 원본에서 BS-RoFormer로 보컬을 분리했습니다. 나머지는 보컬을 직접 합성합니다. 서윤은 모든 모델에 동일한 RVC v2를 적용합니다.</p>
+<p>Vocal / Guide Vocal: CHiAKi (DiffSinger) v1.8.3 · <a href="https://huggingface.co/chiakic/chiaki-diffsinger">이용 조건</a><br>TIGER v106 by tigermeat / neutrogic · 비상업 개인 청취용</p>
+<script>
+const data=MANIFEST;
+const $=id=>document.getElementById(id),buttons=[],modes=[...$('mode').children],cache={};
+let idx=0,mode=0,ref=false,loop=false,current=null,token=0;
+const track=()=>ref?data.raw:data.tracks[idx].takes[mode];
+function update(){
+ buttons.forEach((b,i)=>b.classList.toggle('on',i===idx&&!ref));
+ modes.forEach((b,i)=>{b.classList.toggle('on',i===mode&&!ref);b.disabled=i===1&&!data.tracks[idx].separated});
+ $('raw').classList.toggle('on',ref);$('loop').classList.toggle('on',loop);
+ $('name').textContent=ref?'내 허밍':data.tracks[idx].name+' · '+modes[mode].textContent;
+ $('save').href=track().file;$('save').download=track().file.replaceAll('/','-');
+ $('seek').max=track().duration;$('status').textContent=ref?'직접 녹음한 시범 원음입니다.':data.tracks[idx].detail;
+}
+function go(){
+ const ticket=++token;
+ current.play().catch(()=>{if(ticket===token)$('status').textContent='재생할 수 없습니다. 파일과 브라우저 권한을 확인하세요.'})
+}
+async function select(i,m,r,play=true){
+ let t=current?.currentTime||0;if(current?.ended)t=0;current?.pause();const request=++token;
+ idx=i;mode=m===1&&!data.tracks[idx].separated?0:m;ref=r;update();
+ const f=track();
+ if(!cache[f.file]){
+  try {
+   const a=new Audio();
+   const src=location.protocol==='file:'?f.file:URL.createObjectURL(await (await fetch(f.file)).blob());
+   await new Promise((ok,no)=>{a.onloadedmetadata=ok;a.onerror=no;a.src=src;a.preload='auto';a.load()});
+   cache[f.file]=a;
+  }catch(e){$('status').textContent='음원을 불러올 수 없습니다.';return}
+ }
+ if(request!==token)return;
+ current=cache[f.file];current.volume=f.gain;
+ current.currentTime=t>=f.duration-.03?0:t;
+ current.onended=()=>{if(loop){current.currentTime=0;go()}};
+ if(play)go()
+}
+data.tracks.forEach((x,i)=>{let b=document.createElement('button');b.innerHTML='<b>0'+(i+1)+'</b>'+x.name+'<small>'+x.method+'</small>';b.onclick=()=>select(i,mode,false);buttons.push(b);$('tracks').append(b)});
+modes.forEach((b,i)=>b.onclick=()=>select(idx,i,false));$('raw').onclick=()=>select(idx,mode,!ref);
+$('play').onclick=()=>current.paused?go():current.pause();$('back').onclick=()=>{current.currentTime=0;go()};
+$('loop').onclick=()=>{loop=!loop;update()};$('seek').oninput=()=>current.currentTime=+$('seek').value;
+function tick(){if(!current){requestAnimationFrame(tick);return}if(loop&&current.currentTime>=11.4&&!current.paused)current.currentTime=0;
+$('seek').value=current.currentTime;$('clock').textContent=current.currentTime.toFixed(2)+' / '+track().duration.toFixed(2)+' s';
+$('play').textContent=current.paused?'▶ 재생':'Ⅱ 정지';requestAnimationFrame(tick)}
+document.onkeydown=e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;if(e.code==='Space'){e.preventDefault();$('play').click()}else buttons[Number(e.key)-1]?.click()};
+select(0,0,false,false);tick()
+</script></html>

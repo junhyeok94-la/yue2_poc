@@ -1,0 +1,68 @@
+/* Album production and vocal arrangements */
+.recordTabs{gap:clamp(13px,3cqw,30px);flex-wrap:wrap;row-gap:0;margin-bottom:24px}
+.recordTabs button{white-space:nowrap}
+.productionBody,.partList,.castList{word-break:keep-all;overflow-wrap:anywhere}
+.productionBody .field{display:block;font-size:14px;font-weight:600;margin:12px 0}
+.productionBody .field textarea{height:85px}
+.productionBody .field input,.productionBody .field textarea,.pickBox{min-width:0;background:white;border:1px solid #d9dfdd;border-radius:10px;padding:9px 12px;font:inherit;font-weight:400;font-size:14px;color:inherit}
+.pickBox{max-width:100%}
+.productionBody .row{gap:9px}
+.blockTitle{font-size:17px;margin:28px 0 8px}
+.planActions{padding-bottom:6px}
+.planItem{border-bottom:1px solid var(--line);padding:18px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.planItem .metadata{min-width:min(255px,100%)}
+.planItem h3{font-size:16px;font-weight:600;margin-bottom:5px}
+.planItem .row{gap:6px}
+.castCredit,#castSummary{display:block;font-size:13px;line-height:1.8;color:var(--green);margin-top:5px}
+#castSummary{margin:8px 0 15px}
+#albumLinks:not(:empty){margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#albumLinks button{padding-left:0}
+#words button small{min-width:5em;font-size:12px;color:var(--green);text-align:right}
+.castList{padding:14px 0;margin-top:12px;border-block:1px solid var(--line)}
+.castList .row+.row{margin-top:10px}
+.partLine,.bookLine{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0}
+.partLine{flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.partChoices{display:flex;gap:5px;flex-wrap:wrap}
+.partChoices button{padding:5px 10px;font-size:13px;border:1px solid var(--line)}
+.partChoices [aria-pressed=true]{background:var(--mist);color:var(--deep);border-color:#b0d8c4}
+.partSection{display:block;margin:16px 0 4px;color:var(--green);font-size:13px}
+.lyricPage{max-width:760px;margin:28px auto;padding:28px;border:1px solid var(--line);border-radius:16px}
+.lyricPage .collectionHead{margin-bottom:3px}
+.bookLine{padding:6px 0;align-items:baseline}
+.bookLine small{max-width:40%;text-align:right}
+.monitor{background:var(--wash);border-radius:16px;padding:18px 22px;margin-bottom:15px}
+.monitor .hint:empty{display:none}
+.page .monitor audio{margin:12px 0 0}
+.checkField{display:flex;gap:10px;align-items:center;font-size:14px;padding:7px 0}
+label.checkField{cursor:pointer}
+.checkField input{height:16px;width:16px;margin:0}
+.levelRow{display:grid;grid-template-columns:minmax(135px,1fr) 2fr 72px 70px;align-items:center;gap:12px;padding:12px 0}
+.levelRow button:first-child{justify-content:flex-start;padding-left:0}
+.levelRow input{width:100%;min-width:0}
+.levelRow output{font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.nowPlaying button:first-child{color:var(--green);font-weight:650}
+.boundary{color:var(--deep);background:var(--mist)}
+.releaseGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.releaseGrid label{min-width:0}
+.stageSelect{font-size:14px;font-weight:600}
+.checkOk{color:var(--green)}
+.checkMissing{color:#9d471e}
+.productionBody [role=status]:not(:empty){margin:12px 0}
+.releaseLog{border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+@container(max-width:545px){
+  .recordTabs{gap:0 15px}
+  .recordTabs button{font-size:14px}
+  .levelRow{grid-template-columns:1fr 65px 60px}
+  .levelRow button:first-child{grid-column:1/-1}
+  .releaseGrid{grid-template-columns:1fr;gap:0}
+  .lyricPage{padding:15px}
+}
+@media print{
+  body:has(.lyricPage),body:has(.lyricPage) main,body:has(.lyricPage) #records{display:block;height:auto;width:auto;overflow:visible;padding:0;container-type:normal}
+  body:has(.lyricPage) :is(#rail,header,button,.recordTabs,.productionBody>.hint,.productionBody>.collectionHead){display:none!important}
+  .lyricPage{break-before:page;border:0;margin:0;padding:0}
+  .bookLine{break-inside:avoid}
+  .partSection{break-after:avoid}
+  .releaseHead{display:block}
+  body:has(.lyricPage) button.editArt{display:block!important;width:80mm;print-color-adjust:exact;margin:12mm 0}
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서윤과 후렴 만들기 · 한 소절</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#222622;font:15px/1.6 "Malgun Gothic",sans-serif;letter-spacing:-.04em;--line:#d5d6cc;--accent:#ac381b}
+main,header{margin:auto;width:min(90%,1280px)}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:19px 0}strong{font-size:22px;letter-spacing:-.09em}strong:before{content:'';display:inline-block;width:26px;height:21px;transform:skew(-15deg);background:repeating-linear-gradient(90deg,#bc4423 0 5px,transparent 5px 9px);margin-right:10px}
+button,textarea,input{font:inherit;color:inherit;letter-spacing:inherit}button,.upload,a{display:inline-block;text-decoration:none;cursor:pointer;background:transparent;border:1px solid var(--line);padding:9px 14px;font-weight:600;color:inherit}
+button:hover,.upload:hover,a:hover{background:#e9e8df}button:disabled{opacity:.45;cursor:wait}.primary{background:#202723;color:white}.primary:hover{background:var(--accent)}.push{margin-left:auto}small,.sub{font-size:13px;color:#636761}em,.red{color:var(--accent)}em{font:600 13px Consolas,monospace;letter-spacing:.05em}
+h1{font-size:clamp(30px,4vw,51px);line-height:1.3;letter-spacing:-.08em;margin:32px 0 20px}h2{font-size:19px;margin:0}p{margin:12px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-bottom:80px}
+article,aside{border-top:2px solid;padding-top:15px;min-width:0}
+#chat{height:clamp(215px,38vh,500px);overflow:auto;padding-right:10px;margin:15px 0}
+.me{color:#62665e;margin:22px 0 6px;text-align:right}.answer{font-size:18px;margin:8px 0 28px}
+.intro{font:clamp(24px,2.1vw,35px)/1.55 Batang,serif;margin:36px 0}
+textarea{width:100%;background:transparent;border:none;border-bottom:1px solid #999;padding:12px 0;resize:vertical;min-height:74px}
+.block{border-top:1px solid var(--line);padding:17px 0;margin-top:12px}
+#lines button{text-align:left;border:0;display:block;width:100%;font:24px/1.5 Batang,serif;padding:6px 0;overflow-wrap:anywhere}
+#lines button.on{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+#lines p{font-size:13px;margin:4px 0 12px;color:#666}#proposal{border-left:3px solid var(--accent);padding-left:18px;margin:20px 0}
+audio{width:100%;height:38px;margin:5px 0}svg{width:100%;height:96px;display:block;background:#eeede6;margin:12px 0}
+#status{min-height:26px;margin:0 0 14px} [hidden]{display:none!important}
+@media(max-width:800px){.grid{display:flex;flex-direction:column;gap:22px}header{gap:6px}h1{margin:15px 0}#chat{height:210px}.row{gap:7px}button,.upload,a{padding:9px 10px}}
+</style>
+<header><strong>한 소절</strong><span>후렴 작업실</span><small class="push">LOCAL　 /　 Qwen3 8B　·　RVC v2</small></header>
+<main><div class="row"><h1>서윤과 새 후렴</h1><button class="push" id="fresh">새로 시작</button></div>
+<p id="status" role="status" class="red">대화와 노트는 이 브라우저에 저장됩니다. 음원은 새로고침 전에 내려받아 주세요.</p>
+<div class="grid"><article><div class="row"><em>01　/　대화</em><small class="push" id="scope">후렴 전체</small><button id="clear" hidden>전체로</button></div>
+<div id="chat" aria-live="polite"></div>
+<textarea id="message" placeholder="서윤아, 이별하고 집으로 돌아가는 길이야. 이상하게 발걸음이 가벼워." aria-label="서윤에게 말하기"></textarea>
+<div class="row"><small>Enter 전송 · Shift + Enter 줄바꿈</small><button class="primary push" id="send">보내기 ↑</button></div>
+<div class="block"><div class="row"><em>02　/　시범</em><button class="push red" id="mic">● 허밍 녹음</button><button id="upload">음원 열기</button><input type="file" accept="audio/*" hidden id="file"></div>
+<p class="sub">반주 없이 3~15초, 한 음씩 ‘라라라’로 불러보세요. 최대 30초까지 받아요. 마이크는 음악 시범용입니다.</p>
+<button id="demo">녹음 없이 10음 예시로 시작</button>
+<div id="source" hidden><small>내 원음</small><audio controls id="raw"></audio><a id="saveRaw" download="시범.wav">원음 저장</a> <button id="retry">다시 분석</button></div></div></article>
+<aside><div class="row"><em>03　/　후렴 노트</em><small class="push">가수　서윤</small></div><p id="mood" class="sub"></p>
+<div id="music" hidden><svg id="map" viewBox="0 0 600 100" preserveAspectRatio="none" aria-label="음높이와 길이"></svg>
+<div class="row"><small id="stats"></small><button id="play" class="push">▷ 음과 쉼 듣기</button></div>
+<p class="sub">서윤 · 시범을 그대로 변환</p><audio id="hum" controls></audio>
+<div class="row"><a id="saveHum" download="서윤-시범.wav">시범 저장</a><button class="push primary" id="ask">이 멜로디로 작사 요청</button></div></div>
+<div class="block"><div class="row"><h2>가사</h2><button class="push" id="edit">직접 쓰기</button></div>
+<div id="lines"></div><div id="editor" hidden><textarea id="words" rows="4" aria-label="후렴 가사"></textarea><button id="apply">저장</button></div>
+<div id="proposal" hidden><em id="prolabel"></em><p id="protext"></p><button id="accept" class="primary">반영하기</button> <button id="ignore">보류</button></div>
+<p class="sub" id="fit"></p><button id="render" class="primary">서윤에게 불러달라고 하기</button>
+<p class="sub">가창 실험 · 한글 음절을 원래 선율과 쉼에 맞춥니다. 음과 글자 수가 비슷할수록 좋아요. 감정과 줄별 메모는 작사에만 쓰입니다.</p>
+<div id="takes"></div></div></aside></div></main>
+<script>
+const $=id=>document.getElementById(id), key='seoyun-chorus-v1';
+let state=JSON.parse(localStorage.getItem(key)||'null')||{history:[],lyrics:[],directions:[],mood:'',proposal:null};
+let target=-1,notes=[],wav='',busy=false,rec,timer,ctx;
+function status(t){$('status').textContent=t}
+function freeze(b){busy=b;document.querySelectorAll('button').forEach(x=>x.disabled=b)}
+function put(parent,tag,t,cl=''){let el=document.createElement(tag);el.textContent=t;el.className=cl;$(parent).append(el);return el}
+function draw(){
+localStorage.setItem(key,JSON.stringify(state));$('chat').replaceChildren();
+if(!state.history.length)put('chat','p','오늘은 어떤 노래를\n같이 만들어 볼까요?','intro');
+state.history.forEach(m=>put('chat','p',m.content,m.role==='user'?'me':'answer'));$('chat').scrollTop=$('chat').scrollHeight;
+$('mood').textContent=state.mood||'떠오른 장면을 이야기하거나 멜로디부터 들려주세요.';
+$('scope').textContent=target<0?'후렴 전체':(target+1)+'행 · '+state.lyrics[target];$('clear').hidden=target<0;
+$('lines').replaceChildren();state.lyrics.forEach((l,i)=>{put('lines','button',l,i===target?'on':'').onclick=()=>{target=i;draw()};if(state.directions[i])put('lines','p',state.directions[i])});
+let p=state.proposal;$('proposal').hidden=!p;if(p){$('protext').textContent=p.text;$('prolabel').textContent=p.idx<0?'서윤의 후렴 제안':(p.idx+1)+'행 수정안'}
+let count=(state.lyrics.join('').match(/[가-힣]/g)||[]).length;
+$('fit').textContent=(notes.length?notes.length+'음 · ':'')+count+'음절'+(state.lyrics.length?'　줄을 누르면 그 줄에만 디렉을 남겨요.':'');
+$('render').hidden=!notes.length||!count;
+}
+async function api(url,body){
+let r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(!r.headers.get('content-type')?.includes('application/json'))throw Error('요청 크기나 서버 상태를 확인하세요.');
+let d=await r.json();if(!r.ok)throw Error(d.error);return d}
+async function send(message){
+if(busy||!message)return;freeze(true);status('서윤이 생각하고 있어요…');
+try{
+let idx=target,d=await api('/chat',{...state,proposal:null,history:state.history.slice(-10),message,notes,target:idx<0?'후렴 전체':(idx+1)+'행 '+state.lyrics[idx]});
+state.history.push({role:'user',content:(idx<0?'':'['+(idx+1)+'행] ')+message},{role:'assistant',content:d.reply});
+if(idx>=0)state.directions[idx]=[state.directions[idx],message].filter(Boolean).join(' · ');
+if(d.mood)state.mood=d.mood;
+if(d.lyrics?.trim())state.proposal={idx,text:d.lyrics.trim()};
+if($('message').value.trim()===message)$('message').value='';
+draw();status('서윤이 답했습니다. 가사 제안은 반영하기를 눌러야 저장됩니다.');
+}catch(e){status(e.message)}finally{freeze(false)}}
+$('send').onclick=()=>send($('message').value.trim());
+$('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('send').click()}};
+$('clear').onclick=()=>{target=-1;draw()};
+$('ask').onclick=()=>{target=-1;draw();send('방금 들려준 '+notes.length+'개 음에 맞춰 한국어 후렴을 써줘. 긴 쉼에서 줄을 바꾸고 한 음에 한 글자씩 맞춰줘.')};
+$('edit').onclick=()=>{$('editor').hidden=!$('editor').hidden;$('words').value=state.lyrics.join('\n')};
+function replace(text,idx){
+if(idx<0){let lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);state.directions=lines.map((l,i)=>state.directions[state.lyrics.indexOf(l)>=0?state.lyrics.indexOf(l):i]||'');state.lyrics=lines}
+else state.lyrics[idx]=text.replace(/\n/g,' ');
+state.proposal=null;$('editor').hidden=true;target=-1;draw()}
+$('apply').onclick=()=>replace($('words').value,-1);
+$('accept').onclick=()=>replace(state.proposal.text,state.proposal.idx);
+$('ignore').onclick=()=>{state.proposal=null;draw()};
+$('fresh').onclick=()=>{if(confirm('이 브라우저의 현재 대화, 노트와 임시 음원을 지울까요?')){localStorage.removeItem(key);location.reload()}};
+function asWav(samples){
+let ar=new ArrayBuffer(44+2*samples.length),v=new DataView(ar);
+function label(i,t){[...t].forEach((c,j)=>v.setUint8(i+j,c.charCodeAt(0)))}
+label(0,'RIFF');v.setUint32(4,ar.byteLength-8,true);label(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);label(36,'data');v.setUint32(40,ar.byteLength-44,true);
+samples.forEach((x,i)=>v.setInt16(44+i*2,32767*Math.min(1,Math.max(-1,x)),true));
+let str='',arr=new Uint8Array(ar);for(let i=0;i<arr.length;i+=8192)str+=String.fromCharCode(...arr.slice(i,i+8192));return btoa(str)}
+function url(w){return 'data:audio/wav;base64,'+w}
+async function read(blob){
+freeze(true);
+try{
+let c=new OfflineAudioContext(1,16000,16000),a=await c.decodeAudioData(await blob.arrayBuffer());
+if(a.duration<.5||a.duration>30.1)throw Error('0.5~30초 길이의 시범을 넣어주세요.');
+let x=new Float32Array(Math.min(a.length,480000));for(let j=0;j<a.numberOfChannels;j++){let ch=a.getChannelData(j);for(let i=0;i<x.length;i++)x[i]+=ch[i]/a.numberOfChannels}
+wav=asWav(x);$('source').hidden=false;$('raw').src=$('saveRaw').href=url(wav);
+await analyze()
+}catch(e){status(e.message)}finally{freeze(false)}}
+async function analyze(){
+freeze(true);status('음높이와 쉼을 찾고 서윤의 목소리로 바꾸는 중… 첫 실행은 시간이 걸립니다.');
+notes=[];$('music').hidden=true;draw();
+try{let d=await api('/audio',{wav});notes=d.notes;$('hum').src=$('saveHum').href=url(d.wav);$('music').hidden=false;
+let pitch=notes.map(n=>n[2]),low=Math.min(...pitch),high=Math.max(...pitch),scale=600/notes.at(-1)[1];
+$('map').innerHTML=notes.map(([a,b,m])=>'<rect rx="2" fill="#b04123" x="'+a*scale+'" y="'+(87-(m-low)*80/Math.max(5,high-low))+'" width="'+Math.max(1,(b-a)*scale-1)+'" height="6"/>').join('');
+$('stats').textContent=notes.length+'음 추정 · '+(notes.at(-1)[1]/100).toFixed(2)+'초까지';
+draw();status('시범 변환 완료 · 선율을 확인한 뒤 작사를 요청하거나 직접 가사를 적으세요.')}
+catch(e){status(e.message)}finally{freeze(false)}}
+$('retry').onclick=analyze;
+$('play').onclick=()=>{if(ctx)ctx.close();ctx=new AudioContext();let base=ctx.currentTime+.04;for(let [a,b,m] of notes){
+let osc=ctx.createOscillator(),g=ctx.createGain(),t=base+a/100,end=base+b/100;osc.frequency.value=440*2**((m-69)/12);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.012);g.gain.setValueAtTime(.13,end-.025);g.gain.linearRampToValueAtTime(0,end);
+osc.connect(g).connect(ctx.destination);osc.start(t);osc.stop(end)}};
+$('upload').onclick=()=>$('file').click();
+$('demo').onclick=async()=>{
+let samples=[];
+for(const [i,m] of [60,62,64,67,65,64,62,60,62,60].entries()){
+const d=[.34,.35,.47,.44,.72,.4,.4,.41,.39,.68][i];
+for(let j=0;j<Math.floor(d*16000);j++){
+let t=j/16000,a=2*Math.PI*440*2**((m-69)/12)*t;
+samples.push(.6*(Math.sin(a)+.35*Math.sin(2*a)+.17*Math.sin(3*a))*Math.min(1,t*20,(d-t)*20))}
+samples.push(...Array(i===4?8500:1250).fill(0))}
+wav=asWav(samples);$('source').hidden=false;$('raw').src=$('saveRaw').href=url(wav);
+if(!state.lyrics.length&&!state.proposal)state.proposal={idx:-1,text:'나는 괜찮아\n이제 건널게'};
+await analyze()
+};
+$('file').onchange=e=>{let f=e.target.files[0];e.target.value='';if(f&&!busy)read(f)};
+$('mic').onclick=async()=>{
+if(rec?.state==='recording'){rec.stop();return}
+let stream;freeze(true);
+try{document.querySelectorAll('audio').forEach(a=>a.pause());if(ctx){ctx.close();ctx=null}
+stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+let chunks=[],start=Date.now();rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{clearInterval(timer);stream.getTracks().forEach(t=>t.stop());$('mic').textContent='● 허밍 녹음';read(new Blob(chunks,{type:rec.mimeType}))};
+rec.start();$('mic').disabled=false;$('mic').textContent='■ 녹음 끝내기';
+timer=setInterval(()=>{let sec=(Date.now()-start)/1000;status('녹음 중　'+sec.toFixed(1)+'초 / 30초');if(sec>=29.7&&rec.state==='recording')rec.stop()},100)
+}catch{stream?.getTracks().forEach(t=>t.stop());freeze(false);status('마이크를 열 수 없습니다. 권한을 확인하거나 음원 열기를 이용하세요.')}};
+$('render').onclick=async()=>{
+freeze(true);status('가사 발음을 원래 음과 리듬에 맞추고 있어요…');
+try{let text=state.lyrics.join('\n'),d=await api('/audio',{wav,text});
+let div=document.createElement('div');div.className='block';div.innerHTML='<em>서윤　/　가사 가이드</em><p></p><audio controls></audio><a download="서윤-후렴.wav">후렴 저장</a>';
+div.querySelector('p').textContent=text;div.querySelector('audio').src=div.querySelector('a').href=url(d.wav);$('takes').prepend(div);status('후렴 가이드 완성 · 아래에서 재생하고 저장하세요.');div.scrollIntoView({block:'nearest'})}
+catch(e){status(e.message)}finally{freeze(false)}};
+draw()
+</script></html>

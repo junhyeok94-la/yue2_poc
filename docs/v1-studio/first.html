@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 소절 — 스튜디오 1.0 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#222525;font:15px/1.6 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;--red:#b8391a;--line:#d6d5cd}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;background:none;border:0;padding:9px 14px;font-weight:600}button:hover{background:#eae8df}button.active,.red{color:var(--red)}button.primary,.choice.active{background:#242827;color:white}button.primary:hover{background:var(--red)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #478eab}
+header,nav,.row,.bar,.deck{display:flex;align-items:center;gap:16px}header{border-bottom:1px solid var(--line);padding:0 5vw;height:75px;gap:6vw}strong{font-size:21px;white-space:nowrap;letter-spacing:-.075em}strong i{display:inline-block;vertical-align:middle;width:27px;height:24px;transform:skew(-15deg);background:repeating-linear-gradient(90deg,#c84422 0 5px,transparent 5px 9px);margin-right:9px}
+nav button{padding:24px 8px;border-bottom:3px solid transparent}nav .active{border-color:var(--red)}.push{margin-left:auto}small,.sub{color:#646862;font-size:13px}em,.num{font:12px/1.5 Consolas,monospace;letter-spacing:.06em;font-style:normal;font-variant-numeric:tabular-nums}em{color:var(--red);font-weight:bold}
+main,.bar,.deck{max-width:1230px;width:88%;margin:auto}main{padding:45px 0 225px}h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,60px);line-height:1.25;letter-spacing:-.075em;margin:9px 0}h2{font-size:20px;letter-spacing:-.05em}.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:6vw;margin-top:36px}.grid>*,.row>*{min-width:0}article,aside{border-top:2px solid;padding-top:16px}aside p{margin:16px 0} .lines{margin:34px 0 35px}.lines button{display:block;font: 500 clamp(19px,2vw,32px)/1.6 "Batang",serif;text-align:left;color:#747672;padding:8px 0;width:100%;letter-spacing:-.05em}.lines .active{color:#1c201e;font-weight:bold}.lines .active span{box-shadow:inset 0 -.35em #f8d7bd}.lines .num{display:inline-block;width:42px;color:#757870}.lines .active .num{color:var(--red)}
+textarea{background:transparent;border:0;border-bottom:1px solid #98998d;width:100%;resize:vertical;padding:10px 0;min-height:100px;font-size:17px;margin:10px 0} .thin{border-top:1px solid var(--line);padding:14px 0}.wrap{flex-wrap:wrap;gap:6px}.choice{border:1px solid #c6c5be}.list{max-height:46vh;overflow:auto;margin-top:12px}.clip{display:grid;grid-template-columns:42px 1fr auto;align-items:center;border-top:1px solid var(--line);padding:4px 0}.clip button{text-align:left;font-size:14px}.clip input{accent-color:var(--red);width:19px;height:19px}.big{font:48px/1.6 Consolas,monospace;letter-spacing:-.06em}.big small{letter-spacing:0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#202523;color:#fbf9ec;z-index:2}.bar{padding:13px 0 5px}.deck{padding:6px 0 23px}.deck button,.bar button{color:#f3f2e7;border:1px solid #555a55;padding:5px 13px}footer button:hover,footer button.active{background:#f3f2e7;color:#212622}#play{background:#ed6a43;color:#171f1c;border:0;border-radius:50%;width:48px;height:48px;flex:none;font-size:19px}.wave{position:relative;flex:1;height:64px}svg{width:100%;height:100%}.wave input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}.wave:focus-within{outline:1px solid #eee}#head{position:absolute;top:0;height:100%;border-left:2px solid #ff8057;pointer-events:none}footer .num{color:#ddd}.bar b{font-size:14px}.notice{color:#ffae8d;font-size:13px} [hidden]{display:none!important}
+@media(max-width:800px){header{height:auto;gap:10px;flex-wrap:wrap;padding-top:12px}header .push{order:1}nav{order:2;width:100%;gap:8px}nav button{padding:9px 5px}.grid{display:block;margin-top:22px}aside{margin-top:20px}main{padding:22px 0 235px}.lines{margin:16px 0}.lines .num{width:28px}.row,.bar{flex-wrap:wrap;gap:8px}.bar b{width:100%}.deck{gap:8px;padding-bottom:14px}.deck .num{font-size:11px}.list{max-height:34vh}.clip button{padding:8px 3px}.bar button{padding:4px 9px}.wave{height:50px}.big{font-size:36px}}
+</style>
+<style>
+main{padding-bottom:60px}.grid{grid-template-columns:1fr 1fr}.talk{max-height:34vh;overflow:auto;padding-right:12px}p{overflow-wrap:anywhere}.talk p{margin:15px 0;font-size:17px}.talk p.me{color:#646862;text-align:right;font-size:15px}.intro{font-family:Batang,serif;font-size:clamp(25px,3vw,43px);line-height:1.5;margin:30px 0}textarea{margin:0;min-height:70px} .lines{margin:12px 0}.lines p{margin:0 0 10px 10px;font-size:14px}.lines button{overflow-wrap:anywhere}#example{text-align:left;padding-left:0}audio{width:100%;height:38px}.note{border-left:2px solid #c84422;padding-left:14px}.row{flex-wrap:wrap}#log{margin:0}#voice{accent-color:#b8391a}button{min-height:44px}@media(max-width:800px){.talk{max-height:23vh}.intro{margin:12px 0}.grid{display:flex;flex-direction:column;gap:16px}aside{margin:0}h1{font-size:30px}}
+</style>
+<header><strong><i></i>한 소절</strong><nav><button class="active" onclick="view(0)">작업실</button><button onclick="view(1)">가수</button><button onclick="view(2)">음반</button></nav><small class="push">대화 예시 · 임시 세션</small></header>
+<main><section>
+<div class="row"><h1>제목 없는 곡</h1><span class="push">노래　<b>서윤</b></span></div>
+<div class="grid"><article>
+<em>01　/　서윤과의 대화</em>
+<div id="chat" class="talk" aria-live="polite"><div class="intro">오늘은 어떤 노래를<br>같이 만들어 볼까요?</div></div>
+<div class="thin"><div class="row"><small id="scope">곡 전체</small><button class="push red" onclick="target(-1)" id="clear" hidden>곡 전체로</button></div>
+<textarea id="text" aria-label="서윤에게 말하기" placeholder="마음에 남은 장면이나 한 줄을 적어보세요."></textarea>
+<div class="row"><button class="choice" id="mic">● 녹음</button><button onclick="addLyrics()">가사로 담기</button><button class="primary push" onclick="send()">보내기 ↑</button></div></div>
+<div id="record"></div>
+<div class="thin"><small>예시 대화 · 눌러서 이어가기</small><br><button class="red" id="example" onclick="example()"></button></div>
+<small>예문은 각본으로 진행됩니다. 직접 쓴 말은 디렉으로, 녹음은 원음으로만 남습니다. 새로고침하면 사라집니다.</small>
+</article><aside><div class="row"><em>02　/　곡 노트</em><small class="push">서윤 · 한 곡 한 목소리</small></div>
+<p id="empty" class="intro">아직 빈 페이지예요.</p>
+<div id="mood"></div><div id="pulse" hidden class="thin"><div class="row"><b>리듬　·　84 BPM</b><button class="choice push" onclick="beat()">▷ 박 듣기</button></div><p id="score"></p></div>
+<div id="words" class="lines"></div><div id="log"></div><p id="help" class="sub">감정 하나, 허밍 한 번, 가사 한 줄. 먼저 떠오른 것부터 시작하세요.</p>
+</aside></div></section>
+<section hidden><em>ARTIST　/　서윤</em><h1>보컬 선별</h1>
+<div class="row"><button onclick="listen('reference.wav',0,16.65)">▷ 기준　비 오는 창가</button><b id="count"></b><button class="primary push" onclick="view(0)">서윤과 작업하기 →</button></div>
+<audio id="voice" controls></audio><div id="clips" class="list"></div>
+<p class="sub">서윤의 학습 자료를 고르는 예시입니다. 선택은 이 화면에서만 바뀝니다. 학습과 모델 변경은 실행하지 않습니다.</p></section>
+<section hidden><em>RECORDS　/　00</em><h1>첫 음반</h1><p class="intro">첫 곡을 기다리고 있어요.</p><p>작업실에서 채택한 곡을 여기서 순서대로 묶어 내보냅니다.</p><button class="primary" onclick="view(0)">작업실로 →</button></section></main>
+<script src="media.js"></script><script>
+const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)];
+let lines=[],idx=-1,step=0,rest=false,rec,context;
+function view(i){$('voice').pause();all('section').forEach((s,k)=>s.hidden=i!==k);all('nav button').forEach((s,k)=>s.classList.toggle('active',i===k))}
+function put(id,t,c='',tag='p'){const el=document.createElement(tag);el.textContent=t;el.className=c;$(id).append(el);return el}
+function target(i){idx=i;$('scope').textContent=i<0?'곡 전체':'가사 '+(i+1)+'행 · '+lines[i].t;$('clear').hidden=i<0;draw()}
+function draw(){
+$('words').replaceChildren();
+if(lines.length){$('help').textContent='한 줄을 누르고 말하면 그 줄에만 디렉이 남습니다.';put('words','후렴','', 'em')}
+lines.forEach((l,i)=>{let b=put('words',String(i+1).padStart(2,'0')+'　'+l.t,i===idx?'active':'','button');b.onclick=()=>target(i);l.notes.forEach(n=>put('words',n,'note'))});
+$('empty').hidden=!!(lines.length||$('mood').children.length||$('log').children.length||!$('pulse').hidden)}
+function talk(t,r){put('chat',t,'me');if(r)put('chat',r);$('chat').scrollTop=$('chat').scrollHeight}
+function add(t){lines.push({t,notes:[]});return lines.length-1}
+function addLyrics(){let t=$('text').value.trim();if(!t)return;t.split(/\n+/).forEach(add);talk(t,'');$('text').value='';target(-1)}
+function send(){let t=$('text').value.trim();if(!t)return;talk(t,'');if(idx<0)put('log',t,'note');else lines[idx].notes.push(t);$('text').value='';draw()}
+const prompts=['서윤아, 산뜻한 이별 노래를 만들자.','발걸음처럼 가볍게 박을 잡아줘.','후렴은 “나는 괜찮아”. 다음 줄은 네가 써봐.','나는 뒤에 한 박 쉬어줘.','둘째 줄은 더 짧게, 힘을 빼고.','이대로 후렴 한번 불러봐.'];
+let first,second;
+function next(){$('example').textContent=prompts[step]||'예시 끝 · 각 줄에 직접 디렉을 남겨보세요.';$('example').disabled=step>=prompts.length}
+function example(){
+let r='';
+if(step===0){r='울음은 꾹 참고, 발걸음은 가볍게 가볼까요?';put('mood','감정　/　이별 뒤의 홀가분함','note');put('mood','보컬　/　울음을 꾹 참듯 담담하게')}
+if(step===1){r='이 속도는 어때요? 네 박을 찍어봤어요.';$('pulse').hidden=false;$('score').textContent='●　●　●　●';beat()}
+if(step===2){r='“신호가 바뀌면 걸어갈게”로 이으면 어때요?';first=add('나는 괜찮아');second=add('신호가 바뀌면 걸어갈게');target(first)}
+if(step===3){r='‘나는’ 다음 한 박을 비웠어요. 박을 다시 들어보세요.';lines[first].notes.push('‘나는’ 뒤 한 박 쉬기');rest=true;$('score').textContent='나는　 · 쉼 ·　괜찮아　↘';target(first);beat()}
+if(step===4){r='“이제 건널게”로 줄여봤어요. 첫 줄의 쉼은 그대로예요.';lines[second].t='이제 건널게';lines[second].notes.push('끝에 힘 빼고 가볍게');target(second)}
+if(step===5){target(-1);r='시안은 여기까지예요. 실제 가창은 연결 전입니다.';put('log','후렴 가창 준비 · 서윤 · 84 BPM · 첫 줄 한 박 쉼','note')}
+talk(prompts[step++],r);draw();next()}
+function beat(){if(context)context.close();context=new AudioContext();for(let i=0;i<4;i++){if(rest&&i===1)continue;let a=context.createOscillator(),g=context.createGain(),t=context.currentTime+i*60/84;a.frequency.value=i?520:790;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);a.connect(g).connect(context.destination);a.start(t);a.stop(t+.1)}}
+$('mic').onclick=async()=>{if(rec?.state==='recording'){rec.stop();return}
+let stream;const scope=$('scope').textContent;$('mic').disabled=true;
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let pieces=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>pieces.push(e.data);rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());put('record',scope+' · 원음','sub');let a=put('record','','','audio');a.controls=true;a.src=URL.createObjectURL(new Blob(pieces,{type:rec.mimeType}));$('mic').textContent='● 녹음';put('log',scope+' · 시범 녹음','note');draw()};rec.start();$('mic').textContent='■ 녹음 끝내기'}catch{stream?.getTracks().forEach(t=>t.stop());put('record','녹음할 수 없습니다. 마이크 권한을 확인하세요.')}finally{$('mic').disabled=false}};
+function listen(file,o,d){let a=$('voice');a.src='../../outputs/voice-test/casting/'+file;a.currentTime=o;a.ontimeupdate=()=>{if(a.currentTime>=o+d)a.pause()};a.play().catch(()=>put('clips','로컬 음원을 열 수 없습니다.'))}
+function total(){let s=0;all('#clips input').forEach((x,i)=>{if(x.checked)s+=clips[i][3]-clips[i][2]});$('count').textContent=s.toFixed(2)+'초 선택'}
+clips.forEach(([title,id,s,e,o],i)=>{let d=put('clips','','clip','div');d.innerHTML='<input type="checkbox" checked aria-label="구간 '+(i+1)+'"><button></button><span class="num">'+s+' – '+e+'s</span>';d.firstChild.onchange=total;let b=d.querySelector('button');b.textContent='▷　'+title;b.onclick=()=>listen(id.split('_')[0]+'/'+id+'.wav',o,e-s)});
+next();total()
+</script></html>

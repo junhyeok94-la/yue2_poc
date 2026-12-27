@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>한 소절 · 작업실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath stroke='%23007451' stroke-width='4' stroke-linecap='round' d='M4 14l-1 5m9-12L8 25M20 4l-5 24m11-18-3 12m7-8-1 4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="notebook.css">
+<link rel="stylesheet" href="ensemble.css">
+</head>
+<body>
+<aside id="rail" aria-label="스튜디오 메뉴">
+  <div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true"><path d="M4 20v-5m7 12V8m7 23V3m7 22V9m7 10v-5" stroke="currentColor" stroke-linecap="round" stroke-width="4.7" transform="skewX(-10) translate(3)"/></svg>한 소절
+    <button class="icon push" data-icon="panel" id="collapse" aria-label="메뉴 접기"></button>
+  </div>
+  <button id="new" data-icon="plus">새 곡 쓰기</button>
+  <nav aria-label="작업 공간">
+    <button data-icon="sliders" id="writeTab">작업실</button>
+    <button data-icon="micStand" id="artistTab">가수</button>
+    <button data-icon="disc" id="albumTab">음반</button>
+  </nav>
+  <div id="shelf">
+    <div id="history"><h3>내 곡</h3><div id="drafts"></div></div>
+    <button id="trash" data-icon="trash" hidden>휴지통</button>
+    <button id="listenTab">이전 곡 가져오기 <span data-icon="right"></span></button>
+    <div id="recent"></div>
+  </div>
+  <button id="archives" data-icon="archive">백업·복원</button>
+  <button id="about" data-icon="info">사용 안내<span class="push">v1.0 개발판</span></button>
+</aside>
+<button id="veil" aria-label="메뉴 닫기" tabindex="-1"></button>
+<main>
+  <header>
+    <button id="openRail" class="icon" data-icon="panel" aria-label="메뉴 열기" aria-controls="rail" aria-expanded="false"></button>
+    <button id="rename" title="곡 제목 바꾸기"><span id="title">제목 없는 곡</span><span data-icon="pen"></span></button>
+    <b id="otherTitle" hidden></b>
+    <small id="saved" class="push" role="status"></small>
+    <button id="showTakes" hidden data-icon="wave">듣기</button>
+    <button id="showNotes" data-icon="notebook" aria-controls="notebook" aria-expanded="false"><span>곡 노트</span></button>
+    <button id="back" data-icon="back" hidden>작업실</button>
+  </header>
+  <div class="saveWarning" id="saveWarning" hidden>
+    <span id="saveReason" role="alert"></span>
+    <button class="choice" id="retrySave">다시 저장</button>
+  </div>
+  <div class="srOnly" role="status" id="takeStatus"></div>
+  <section id="studio">
+    <div id="write" class="empty">
+      <div id="conversation">
+        <div id="chat" role="log" aria-label="음악 작업 대화" aria-live="polite"></div>
+        <div id="dock">
+          <div id="welcome">
+            <button id="motion" type="button" aria-label="파형 움직임 멈추기">
+              <svg id="ribbon" viewBox="0 -13 240 138" aria-hidden="true">
+              <defs>
+               <linearGradient id="w-in" x1="0" y1=".8" x2="1" y2=".2">
+                <stop stop-color="#058962"/><stop offset=".32" stop-color="#1ebe90"/><stop offset=".64" stop-color="#55deac"/><stop offset="1" stop-color="#b1f5d4"/>
+               </linearGradient>
+               <linearGradient id="w-main" x1="0" y1="0" x2=".83" y2="1">
+                <stop stop-color="#009d72"/><stop offset=".33" stop-color="#006e52"/><stop offset=".53" stop-color="#004635"/><stop offset=".76" stop-color="#00906b"/><stop offset="1" stop-color="#32d29e"/>
+               </linearGradient>
+               <linearGradient id="w-next" x1=".12" y1=".85" x2=".91" y2=".03">
+                <stop stop-color="#067850"/><stop offset=".3" stop-color="#00a378"/><stop offset=".66" stop-color="#2cd7a2"/><stop offset="1" stop-color="#93ecca"/>
+               </linearGradient>
+               <linearGradient id="w-end" x1="0" y1=".15" x2="1" y2=".96">
+                <stop stop-color="#00533b"/><stop offset=".45" stop-color="#008665"/><stop offset="1" stop-color="#3dd7a2"/>
+               </linearGradient>
+              </defs>
+              <path fill="url(#w-main)" d="M69 7C103 4 110 80 151 69L144 104C109 114 97 37 57 46Z"/>
+              <path fill="url(#w-end)" d="M177 25C206 17 209 60 235 51Q238 51 236 54C217 68 193 48 167 67Z"/>
+              <path fill="url(#w-in)" d="M4 60C35 65 41 9 69 7C78 6 85 12 92 21C70 12 65 69 22 67Q9 67 4 63Q1 61 4 60Z"/>
+              <path fill="url(#w-next)" d="M123 95C143 104 144 29 177 25Q190 22 201 38C179 30 175 99 144 104Q132 106 123 95Z"/>
+              <path d="M6 61C37 64 43 10 69 8M127 97C145 100 148 30 178 26" stroke="#b3ffe2" stroke-width="1.2" opacity=".7" stroke-linecap="round" fill="none"/>
+              </svg>
+            </button>
+            <h1>오늘은 어떤 곡을 만들까요?</h1>
+          </div>
+          <div id="quick" class="row"></div>
+          <div id="composer">
+            <div id="context" hidden><span id="scope"></span><button id="clear" class="icon" aria-label="선택 해제" data-icon="close"></button></div>
+            <div id="record" hidden><span id="time"></span><meter id="level" min="0" max="1"></meter><button id="discard">취소</button><button id="finish" class="primary">녹음 완료</button></div>
+            <textarea id="text" rows="1" aria-label="작업실에 입력" maxlength="12000" placeholder="떠오른 장면이나 한 소절을 들려주세요"></textarea>
+            <div id="tools">
+              <button id="plus" class="icon" aria-label="추가 도구" data-icon="plus" aria-expanded="false" aria-controls="toolsMenu"></button>
+              <div class="floatMenu" id="toolsMenu" hidden>
+                <button data-icon="wave" id="taskMenu">AI 작업 선택 <small>작사 · 작곡 · 편곡 · 보컬</small></button>
+                <button data-icon="lyrics" data-mode="lyrics">가사로 담기</button>
+                <button data-icon="sun" data-mode="style">분위기 잡기</button>
+                    <button data-icon="lyrics" id="lyricLibrary">작사 자료실</button>
+                    <button data-icon="notebook" id="books">프로듀싱 자료</button>
+                  <button data-icon="chat" id="dialogueModel">대화 모델 <small id="modelName">Gemma 4 12B</small></button>
+                <button data-icon="clip" id="attach">파일 추가 <small>오디오, TXT</small></button>
+                <input id="file" type="file" accept="audio/*,.txt" hidden>
+              </div>
+              <button id="singer" aria-label="가수 선택"><span data-icon="wave"></span><span id="artistName">가수 미지정</span><span data-icon="chevron"></span></button>
+              <button id="mic" class="icon push" aria-label="허밍 녹음" data-icon="mic"></button>
+              <button id="send" class="icon" aria-label="보내기" data-icon="up" disabled></button>
+            </div>
+          </div>
+          <div id="starters">
+            <button data-icon="lyrics" data-mode="lyrics">가사 쓰기</button>
+            <button data-icon="wave" id="hum">허밍 녹음</button>
+            <button data-icon="sun" data-mode="style">분위기 잡기</button>
+            <button data-icon="chat" id="idea">대화로 시작</button>
+          </div>
+          <div id="foot">내 PC에 저장 · 대화는 Ollama로 진행해요.</div>
+        </div>
+      </div>
+      <aside id="notebook" hidden aria-label="곡 노트">
+        <div class="row"><h2>곡 노트</h2><button class="icon push" data-icon="close" id="closeNotes" aria-label="곡 노트 닫기"></button></div>
+        <div id="pages"></div>
+        <button id="preview" class="primary">생성 전 확인</button>
+      </aside>
+    </div>
+  </section>
+  <section id="other" class="page" hidden></section>
+  <div id="notice" role="status" hidden></div>
+</main>
+<dialog id="editor" aria-labelledby="heading"></dialog>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script src="archives.js"></script>
+<script src="ensemble.js"></script>
+<script src="direction.js"></script>
+<script src="notebook.js"></script>
+<script src="sample.js"></script>
+<script src="voice-training.js"></script>
+<script src="library.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보컬 선별 · 한 소절</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath stroke='%23007451' stroke-width='4' stroke-linecap='round' d='M4 14l-1 5m9-12L8 25M20 4l-5 24m11-18-3 12m7-8-1 4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vocal-review.css">
+<script defer src="/vocal-review.js"></script>
+<header><a href="/">한 소절</a><span>가수　/　보컬 선별</span><a id="back" href="/">작업실로 돌아가기 ↗</a></header>
+<div role="alert" id="error" hidden></div>
+<main hidden>
+  <aside>
+    <h1 id="source"></h1>
+    <p id="count"></p>
+    <select id="song" aria-label="곡 선택"></select>
+    <nav id="tracks" aria-label="곡 선택"></nav>
+  </aside>
+  <article>
+    <div class="row">
+      <div><small id="index"></small><h2 id="title"></h2></div>
+      <div class="switch"><button id="vocal">분리 보컬</button><button id="mix">원곡</button></div>
+    </div>
+    <div id="plot"><canvas aria-label="보컬 파형"></canvas><div id="cursor"></div></div>
+    <div class="row">
+      <button id="play">▶ 재생</button><span id="clock"></span>
+      <label class="right"><input type="checkbox" id="loop"> 구간 반복</label>
+    </div>
+    <p>파형을 클릭해 이동하거나 드래그해서 구간을 지정하세요.</p>
+    <div class="row trim">
+      <label>시작 <input id="a" type="number" min="0" step="0.1"> 초</label>
+      <label>끝 <input id="b" type="number" min="1.5" step="0.1"> 초</label>
+      <button id="preview">▶ 구간 듣기</button>
+      <button id="edit" hidden>구간 수정</button>
+      <button id="add" class="primary">＋ 담기</button>
+    </div>
+    <p id="position"></p>
+    <div id="match" hidden>
+      <div class="row">
+        <strong id="matchTitle"></strong>
+        <button id="retry" hidden>다시 비교</button>
+      </div>
+      <small id="matchNote"></small>
+      <div class="switch" id="matchTabs" hidden>
+        <button id="ranked">음색 추천</button><button id="allClips">현재 트랙</button>
+      </div>
+    </div>
+    <h3 id="phrases">자동 구간</h3>
+    <p id="clipHint">보컬이 잘 들릴 만한 한 구간에 ‘먼저 듣기’를 표시했어요. 겹친 목소리나 멘트는 직접 확인하고 빼주세요.</p>
+    <section id="clips"></section>
+  </article>
+  <aside class="basket">
+    <h3>선택한 보컬</h3>
+    <strong id="total"></strong>
+    <p>한 번에 최대 10분 · 학습은 총 8초부터</p>
+    <div id="cuts"></div>
+    <label>가수 선택<select id="artist"></select></label>
+    <button class="primary" id="save">선택 저장</button>
+    <button id="reset" hidden>저장한 선택으로 되돌리기</button>
+    <p id="status" role="status"></p>
+    <a id="open" hidden>선택한 자료로 가수 관리 열기 →</a>
+  </aside>
+</main>
+</html>

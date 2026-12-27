@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도구 선택 검토 · 한 소절</title>
+<style>
+*{box-sizing:border-box}body{max-width:1210px;margin:auto;padding:36px 4%;font:15px/1.65 "Malgun Gothic",sans-serif;color:#172e26;word-break:keep-all;overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1{letter-spacing:-.05em;margin:14px 0 6px}h2{font-size:21px;line-height:1.55;letter-spacing:-.035em}b,h3,a{color:#006848}p{margin:6px 0}small,footer{font-size:13px;color:#50645c}h3{font-size:14px;margin:20px 0 4px}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header,.row{justify-content:space-between}
+input,select,button{border-radius:9px;border:1px solid #d7e2dc;background:white;color:inherit;font:inherit;padding:8px 12px;cursor:pointer;max-width:100%}input{flex:1;min-width:180px;cursor:text}button:hover,button.active{background:#e7f4ed;color:#005b3e}button:disabled{opacity:.45;cursor:default}
+nav{margin:20px 0 12px}main{display:grid;grid-template-columns:36% 1fr;gap:32px;margin:12px 0;padding:16px 0;border-block:1px solid #d7e2dc}aside{height:59vh;overflow:auto}aside button{text-align:left;width:100%;margin-bottom:2px;border-color:transparent}aside span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}article{max-width:660px;padding:5px 0}article small{display:block;margin-bottom:6px}article a{display:block}article .row{justify-content:flex-start;margin:20px 0 4px}#score{padding:12px 18px;background:#f0f7f3;border-radius:12px;margin:16px 0}pre{font-size:13px;background:#f6f8f7;padding:12px;white-space:pre-wrap}.bad{color:#984519}#save{background:#007451;color:white}
+@media(max-width:720px){main{grid-template-columns:1fr;gap:12px}aside{height:180px}input{flex-basis:100%}body{padding:20px}h1{font-size:26px}}
+</style>
+<header><b>한 소절　 /　 Gemma 4 12B</b><small>도구 선택 학습 자료　v2</small></header>
+<h1>이 디렉에 어떤 자료가 필요할까?</h1>
+<p>학습 정답은 검색 경로 하나예요. 아래 참고곡과 교재는 정답 경로를 실행해 본 기록이에요.</p>
+<div id="score"></div>
+<nav>
+<input id="q" placeholder="디렉, 곡명, 장면, 교재 검색" aria-label="검색">
+<select id="split" aria-label="용도"><option value="">전체 용도</option><option value="train">학습</option><option value="validation">검증</option><option value="test">평가</option></select>
+<select id="route" aria-label="경로"><option value="">모든 경로</option><option value="lyrics">작사</option><option value="production">교재</option><option value="both">작사 + 교재</option><option value="none">검색 생략</option></select>
+<select id="check" aria-label="검토"><option value="">전체 상태</option><option value="miss">선택 오류</option><option value="lookup">검색 결과 확인</option><option value="yes">채택</option><option value="no">보류</option><option value="todo">미검토</option></select>
+</nav>
+<div class="row"><b id="count"></b><button id="save">채택한 학습용 저장</button></div>
+<main><aside id="list"></aside><article id="card"></article></main>
+<footer>선택 표시는 이 브라우저에 저장해요. 채택 파일은 학습 행만 포함해요. 본문 적합성은 참고곡과 교재를 직접 확인해 주세요. 숫자는 학습 전 측정값이에요.</footer>
+<script>
+const {rows,stats,system,books,version}=__TOOL_REVIEW__;
+const $=s=>document.getElementById(s), label={lyrics:'작사',production:'교재',both:'작사 + 교재',none:'검색 생략'};
+const key='studio.music-tools.v2.'+version, choices={};
+try{Object.assign(choices,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+const accepted=()=>rows.filter(r=>r.split==='train'&&choices[r.id]==='yes');
+const missed=r=>r.base&&(r.base.model!==r.route||r.base.app!==r.route);
+const empty=r=>r.calls.includes('search_lyrics')&&!r.result.songs.length||r.calls.includes('search_production')&&!r.result.book;
+const issue=r=>empty(r)||r.result.pageOK===false||r.result.songOK===false;
+function add(p,t,s){const n=document.createElement(t);n.textContent=s;p.append(n);return n}
+function run(){
+ const check=$('check').value;
+ const items=rows.filter(r=>(!$('split').value||r.split===$('split').value)&&(!$('route').value||r.route===$('route').value)
+ &&(!check||(check==='miss'?missed(r):check==='lookup'?issue(r):check==='todo'?!choices[r.id]:choices[r.id]===check))
+ &&$('q').value.toLowerCase().split(/\s+/).every(w=>[r.request,r.id,r.scene,r.note,r.selected,JSON.stringify(r.result),books[r.result.book?.book]].join(' ').toLowerCase().includes(w)));
+ const list=$('list');list.replaceChildren();$('card').replaceChildren();
+ $('count').textContent=items.length+'건　·　학습용 채택 '+accepted().length+'건';$('save').disabled=!accepted().length;
+ for(const r of items){
+  const b=add(list,'button','');b.dataset.id=r.id;
+  add(b,'small',[r.id,label[r.route],missed(r)?'선택 오류':'',issue(r)?'검색 확인':'',({yes:'채택',no:'보류'})[choices[r.id]]].filter(Boolean).join(' · '));
+  add(b,'span',r.request);b.onclick=()=>show(r,b);
+ }
+ if(!items.length)add($('card'),'p','이 조건에 맞는 사례가 없어요.');
+ else (list.querySelector('[data-id="'+current+'"]')||list.firstChild).click()
+}
+let current='';
+function show(r,b){
+ current=r.id;
+ $('list').querySelector('.active')?.classList.remove('active');b.classList.add('active');
+ const p=$('card');p.replaceChildren();
+ add(p,'small',r.id+'　/　'+r.scene+'　/　'+r.task);add(p,'h2',r.request);
+ if(r.note)add(p,'p','곡 메모　'+r.note);
+ if(r.selected)add(p,'p','선택한 줄　'+r.selected);
+ add(p,'h3','학습 정답　'+label[r.route]);add(p,'pre',JSON.stringify({route:r.route}));
+ if(r.base){
+   add(p,'h3','학습 전 도구 선택');
+   for(const [k,t] of [['model','Gemma 단독'],['app','작업실 · '+(r.base.planner==='rule'?'규칙':'모델')]]){
+    const n=add(p,'p',t+'　'+label[r.base[k]]+(r.base[k]===r.route?'　✓':'　불일치'));
+    if(r.base[k]!==r.route)n.className='bad'
+   }
+ }
+ if(r.calls.length)add(p,'h3','정답 경로로 검색한 결과');
+ for(const s of r.result.songs){let a=add(p,'a',s.artist+' 〈'+s.song+'〉 ↗');a.href=s.lyricUrl;a.target='_blank';a.rel='noopener noreferrer'}
+ if(r.calls.includes('search_lyrics')&&!r.result.songs.length)add(p,'p',r.song.startsWith('!')?'분석 보류 작품 · 예상대로 검색 결과 없음':'작사 자료를 찾지 못했어요.');
+ const x=r.result.book;
+ if(x)add(p,'p',books[x.book]+'　p. '+x.page+'　'+x.chapter);
+ else if(r.calls.includes('search_production'))add(p,'p','관련 교재 구절을 찾지 못했어요.');
+ if(r.result.pageOK===false)add(p,'small','예상 범위와 달라요. '+r.topic).className='bad';
+ const bar=add(p,'div','');bar.className='row';
+ for(const [k,t] of [['yes','채택'],['no','보류'],['','표시 해제']]){
+  const btn=add(bar,'button',t);if(choices[r.id]===k)btn.className='active';
+  btn.onclick=()=>{choices[r.id]=k;try{localStorage.setItem(key,JSON.stringify(choices))}catch{}run()}
+ }
+}
+$('score').textContent=stats;
+for(const k of ['q','split','route','check'])$(k).oninput=()=>{current='';run();$('list').scrollTop=0};
+$('save').onclick=()=>{
+ const raw=accepted().map(r=>JSON.stringify({messages:[{role:'system',content:system},...r.tail]})).join('\n')+'\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/x-ndjson'}));a.download='music-tools-v2-approved.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+run()
+</script></html>

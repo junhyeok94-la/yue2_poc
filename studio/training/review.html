@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>한 소절 · 음악 디렉 학습 자료</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:36px 24px;color:#14261e;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+b,summary{color:#00744d}h1,h2,h3{letter-spacing:-.04em;line-height:1.4}h1{font-size:28px;margin:12px 0}h2{font-size:21px}h3{font-size:14px;margin:10px 0 4px}
+small,#stats{color:#587065;font-size:13px}nav,header,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}
+button,input,select{font:inherit;color:inherit;background:white;padding:8px 13px;border-radius:10px;border:1px solid #dae3df;min-width:0;max-width:100%}button,select,summary{cursor:pointer}button:hover,button.on{background:#e2f3eb;color:#006242}
+button:disabled{opacity:.45;cursor:default}input{flex:1;min-width:140px}
+nav{margin:20px 0 16px}main{display:grid;grid-template-columns:minmax(220px,31%) 1fr;gap:26px;border-top:1px solid #e5ece9;padding-top:18px}
+aside{max-height:67vh;overflow:auto}aside button{width:100%;display:block;text-align:left;margin-bottom:3px;border-color:transparent}
+aside button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+article{min-width:0}section{border-radius:16px;background:#eef7f2;padding:16px 22px;margin:14px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:6px 0 12px}
+details{margin:14px 0}details pre{padding:12px;background:#f4f6f5;font-size:13px}footer{margin:18px 0}
+@media(max-width:760px){body{padding:16px}main{display:flex;flex-direction:column;gap:12px}aside{max-height:130px}}
+</style>
+<header><b id="brand">한 소절　/　작업실</b><button id="export" disabled>채택한 학습 예제 저장</button></header>
+<h1>음악 디렉 질답</h1>
+<div id="stats"></div>
+<small id="intro">교재를 응용해 새로 쓴 예제예요. 채택과 보류는 이 브라우저에만 기록해요. 저장 파일에는 채택한 학습 예제만 들어가요.</small>
+<nav><select id="split" aria-label="용도"><option value="train">학습</option><option value="validation">검증</option><option value="test">최종 평가</option></select>
+<select id="book" aria-label="교재"><option value="">교재 전체</option></select><select id="mode" aria-label="유형"><option value="">유형 전체</option></select>
+<select id="song" aria-label="작업 대화" hidden></select>
+<select id="ref" aria-label="작사 참고곡" hidden><option value="">작사 참고곡 전체</option></select>
+<input type="search" id="query" placeholder="예시 검색 · 허밍, 더블링, 생활 소리"></nav>
+<main><aside id="list"></aside><article id="page"></article></main>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id),key='music-director-review-'+data.version;
+const sessions=data.rows.some(r=>r.title);
+const refs=data.references||[],refFor=r=>refs.find(ref=>Object.hasOwn(ref.songs,r.title));
+if(refs.length){
+ el('ref').hidden=false;
+ for(const ref of refs)node(el('ref'),'option',ref.work).value=ref.work;
+}
+if(sessions){
+  el('brand').textContent+='　·　v'+data.version.split('.')[0];
+  document.title=document.querySelector('h1').textContent='곡 만들기 질답';
+  el('intro').textContent='다음으로 대화를 이어 보세요. 참고곡과 작사 메모는 검토용이에요. 채택한 학습 예제만 저장할 수 있어요.';
+  el('song').hidden=false;el('query').placeholder='곡 이름 또는 디렉 검색';
+}
+function songOptions(){
+ el('song').replaceChildren();node(el('song'),'option','모든 대화').value='';
+ const titles=new Set(data.rows.filter(r=>r.split===el('split').value).map(r=>r.title).filter(Boolean));
+ for(const title of titles)node(el('song'),'option',title).value=title;
+}
+songOptions();
+const types={auto:'대화',advice:'제작 조언',structure:'구성 제안',insert:'제안 이어 쓰기',line:'한 줄 수정',sketch:'가사 스케치'};
+const fields={line:'선택 행의 대안',cue:'연출',lines:'새 가사',brief:'다음 장면',reply:'답변',style:'스타일'};
+let decisions={},index=0,filtered=[];
+try{decisions=JSON.parse(localStorage.getItem(key))||{}}catch{}
+function node(p,tag,text){const x=document.createElement(tag);p.append(x);x.textContent=text;return x}
+for(const [id,title] of Object.entries(data.books))node(el('book'),'option',title).value=id;
+for(const [id,title] of Object.entries(types))if(data.rows.some(r=>r.task===id))node(el('mode'),'option',title).value=id;
+function chosen(){return data.rows.filter(x=>x.split==='train'&&decisions[x.id]==='채택')}
+function filter(){
+ const term=el('query').value.trim().toLowerCase();
+ filtered=data.rows.filter(r=>r.split===el('split').value&&(!el('ref').value||refFor(r)?.work===el('ref').value)&&(!el('song').value||el('song').value===r.title)&&(!el('book').value||el('book').value===r.source.book)&&(!el('mode').value||el('mode').value===r.task)&&[r.title,r.focus,r.request,r.context,r.answer].join(' ').toLowerCase().includes(term));
+ index=0;draw()
+}
+function draw(){
+ const list=el('list'),page=el('page');list.replaceChildren();page.replaceChildren();
+ el('stats').textContent='총 '+data.rows.length+'개　·　학습 '+data.splits.train+'　검증 '+data.splits.validation+'　최종 평가 '+data.splits.test+'　/　검색 결과 '+filtered.length+'개　·　채택 '+chosen().length+'개';
+ el('export').disabled=!chosen().length;
+ filtered.forEach((r,i)=>{
+   const btn=node(list,'button','');
+   node(btn,'small',r.line+'　'+(r.title?r.title+' · ':'')+r.focus+'　'+(decisions[r.id]||''));node(btn,'span',r.request);
+   if(i===index)btn.className='on';
+   btn.onclick=()=>{index=i;draw()}
+ });
+ if(!filtered.length){node(page,'p','조건에 맞는 예제가 없어요.');return}
+ const r=filtered[index],a=JSON.parse(r.answer),src=r.source;
+ node(page,'b',(r.title?r.title+'　/　'+r.turn+'번째 디렉':types[r.task])+'　·　'+r.focus+(r.grounded?'　·　참고문 포함':''));
+ if(r.history?.length){
+   const prev=node(page,'details',''); node(prev,'summary','앞선 대화 '+r.history.length+'개 보기');
+   for(const x of r.history){
+     node(prev,'h3','질문　'+x.request);node(prev,'pre',[x.reply,x.lyrics,x.cue,x.style,x.decision].filter(Boolean).join('\n'))
+   }
+ }
+ node(page,'h2','질문　'+r.request);
+ if(r.selected)node(page,'small','선택한 줄　‘'+r.selected+'’');
+ if(r.context){
+   const draft=node(page,'details','');node(draft,'summary','당시 원고 보기');node(draft,'pre',r.context);
+ }
+ if(r.plan)node(page,'p','직전 제안　'+r.plan);
+ const out=node(page,'section','');
+ node(out,'b','답변');node(out,'pre',a.reply);
+ for(const [k,v] of Object.entries(a)){
+  if(k==='sections'){
+    for(const s of v){node(out,'h3',s.part);node(out,'pre',s.lines);node(out,'small',s.cue)}
+    continue
+  }
+  if(k==='reply'||!v)continue;
+  if(k==='line'&&r.selected&&r.context.split('\n')[r.selected_index]===r.selected){
+    node(out,'h3','한 줄 수정');
+    const preview=node(out,'pre','');preview.id='revision';
+    r.context.split('\n').forEach((line,i)=>{
+      if(i)preview.append('\n');
+      if(i===r.selected_index)node(preview,'b',v);else preview.append(line);
+    });
+    continue
+  }
+  node(out,'h3',fields[k]||k);node(out,'pre',typeof v==='string'?v:[v.lines,v.cue].filter(Boolean).join('\n'))
+ }
+ const ref=refFor(r);
+ if(ref){
+   const notes=node(page,'details','');notes.id='reference';
+   node(notes,'summary','작사 메모 · '+ref.technique);
+   node(notes,'p',ref.note);node(notes,'b',ref.songs[r.title]);
+   const link=node(node(notes,'p',''),'a',ref.work+' · '+ref.source);
+   link.href=ref.url;link.target='_blank';link.rel='noopener noreferrer';
+ }
+ node(page,'small',[src.title,src.chapter,'PDF '+src.page+'쪽'].filter(Boolean).join('　·　'));
+ const det=node(page,'details','');node(det,'summary','실제 학습 입력과 출력 보기');node(det,'pre',JSON.stringify(r.record,null,2))
+ const bar=node(page,'footer','');
+ for(const label of ['이전','채택','보류','다음']){
+  const move=label==='이전'?-1:label==='다음'?1:0;
+  if(!move&&r.split!=='train')continue;
+  const b=node(bar,'button',label);b.disabled=index+move<0||index+move>=filtered.length;
+  if(decisions[r.id]===label)b.className='on';
+  b.onclick=()=>{
+    if(move)index+=move;
+    else {if(decisions[r.id]===label)delete decisions[r.id];else decisions[r.id]=label;
+      try{localStorage.setItem(key,JSON.stringify(decisions))}catch{}}
+    draw();if(move)el('list').querySelector('.on').scrollIntoView({block:'nearest'})
+  }
+ }
+}
+for(const field of ['book','mode','query'])el(field).oninput=filter;
+el('ref').oninput=()=>{el('song').value='';filter()};
+el('song').oninput=()=>{el('ref').value='';filter()};
+el('split').oninput=()=>{el('ref').value='';songOptions();filter()};
+el('export').onclick=()=>{
+ const file=new Blob(chosen().map(r=>JSON.stringify(r.record)+'\n'),{type:'application/x-ndjson'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='music-director-approved-train.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+filter()
+</script></html>

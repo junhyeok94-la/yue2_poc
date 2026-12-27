@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비 오는 창가 · 듀엣 청취실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.03em;color:#192420;word-break:keep-all}
+main,header{width:min(790px,91%);margin:auto}header,.top,.bar,.choices,button,.parts,.track{display:flex;align-items:center;gap:12px}
+header{padding:19px 0;border-bottom:1px solid #e5eae7;font-weight:650}
+.logo{font-size:19px}.bars{width:25px;height:29px;background:#00764e;clip-path:polygon(0 37%,12% 37%,12% 72%,0 72%,0 37%,23% 37%,23% 15%,35% 15%,35% 90%,23% 90%,23% 37%,45% 37%,45% 0,57% 0,57% 100%,45% 100%,45% 37%,67% 37%,67% 23%,79% 23%,79% 78%,67% 78%,67% 37%,89% 37%,89% 40%,100% 40%,100% 60%,89% 60%,89% 37%);transform:skew(-12deg)}
+.top{gap:24px;margin:26px 0}.push{margin-left:auto}small,.sub,summary{color:#60716a;font-size:13px}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-.055em}h2{font-size:17px}
+.cover{width:112px;flex:none;aspect-ratio:1;position:relative;overflow:hidden;border-radius:7px;background:radial-gradient(circle at 65% 39%,#fff5d6 0 7%,transparent 7.5%),linear-gradient(#22546b,#87bac1 23%,#ffd1a0 50%,#336772 50%,#08363e)}
+.cover:before{content:'';position:absolute;inset:50% 0 0;background:repeating-linear-gradient(178deg,transparent 0 3px,#ffedb833 3px 4px),radial-gradient(ellipse 22% 80% at 65% 0,#ffe2af,transparent)}
+.cover:after{content:'';position:absolute;inset:0;background:#123c41;clip-path:polygon(0 32%,12% 38%,22% 49%,46% 59%,0 61%)}
+a{color:#006a49;font-size:14px;text-decoration:none}a:hover{text-decoration:underline}
+button{cursor:pointer;background:white;color:inherit;font:inherit;letter-spacing:inherit;border:1px solid #dde5e1;border-radius:11px;padding:10px 15px;justify-content:center}
+button:hover{background:#f6f9f7}button:focus-visible{outline:3px solid #73bea5;outline-offset:2px}
+button[aria-pressed=true]{color:#005338;background:#e7f5ee;border-color:#8cc8b3;font-weight:650}
+.choices{gap:10px;margin:12px 0}.choices button{flex:1;flex-direction:column;align-items:start;gap:3px;font-weight:600;padding:13px 16px}.choices small{font-weight:400}
+.parts{gap:7px;flex-wrap:wrap;margin:12px 0 20px}.parts button,.bar button{font-size:13px;padding:7px 12px}
+.track{margin:22px 0 10px}.track span{color:#00764e;font-size:14px}
+audio{width:100%;height:42px;display:block}.bar{margin:22px 0 8px;flex-wrap:wrap}
+#lyrics button{width:100%;display:grid;grid-template-columns:49px 1fr auto;text-align:left;border:0;padding:11px 13px;border-radius:0;border-bottom:1px solid #edf1ef}
+#lyrics button.live{background:#edf8f2;color:#005338;font-weight:600}
+#lyrics small{font-variant-numeric:tabular-nums}.singer{font-size:13px;color:#00764e}
+details{margin:20px 0 40px;font-size:14px;color:#46594f}summary{cursor:pointer}details p{margin:11px 0}details audio{max-width:440px}
+@media(max-width:600px){.cover{width:76px}.top{gap:14px}h1{font-size:25px}.choices{gap:5px}.choices button{padding:10px;font-size:14px}.choices small{font-size:11px}.parts button,.bar button{padding:6px 9px}#lyrics button{padding:12px 4px;gap:6px;font-size:14px;grid-template-columns:36px 1fr auto}.singer{font-size:12px}}
+</style>
+<header><span class="bars"></span><span class="logo">한 소절</span><small>듀엣 청취실</small><a class="push" href="http://127.0.0.1:17884/" target="_blank">작업실 ↗</a></header>
+<main>
+<div class="top"><div class="cover"></div><div><small>카페의 재즈　 /　RVC v2</small><h1>비 오는 창가</h1><p>서윤 × 〈그리워해〉 게스트</p></div></div>
+<h2>후렴을 어떻게 부를까요?</h2>
+<div class="choices" id="arrange">
+<button data-key="octave">① 옥타브 듀엣<small>게스트가 한 옥타브 아래</small></button>
+<button data-key="harmony">② 화음 듀엣<small>게스트가 다른 음으로</small></button>
+<button data-key="unison">③ 같은 음 듀엣<small>둘이 같은 멜로디로</small></button>
+</div>
+<div class="parts" id="layers">
+<button data-key="">반주 포함</button><button data-key="-vocal">두 보컬만</button><button data-key="-guest">게스트 파트만</button>
+<button data-key="solo">서윤 독창</button><button data-key="original">원곡</button>
+</div>
+<div class="track"><strong id="now"></strong><span id="who"></span><a id="save" class="push" download>WAV 저장 ↓</a></div>
+<audio id="player" controls preload="metadata"></audio>
+<div class="bar"><h2>가사와 파트</h2><button id="start" class="push">처음부터</button><button id="chorus">후렴부터</button><button id="loop" aria-pressed="false">후렴 반복</button></div>
+<div id="lyrics"></div>
+<p id="msg" class="sub" style="margin-top:13px" role="status"></p>
+<details><summary>게스트 원래 목소리 듣기 · 제작 방식</summary>
+<p>〈그리워해〉에서 분리한 게스트 보컬의 한 구절</p><audio id="sample" controls preload="none"></audio>
+<p>서윤은 직접 선택한 18구간(123.08초), 게스트는 〈그리워해〉의 12구간(90.70초)으로 각각 학습했어요. 두 모델 모두 RVC v2를 320회 업데이트했어요.</p>
+<p>같은 원곡 보컬의 발음과 타이밍을 두 모델에 전달했어요. 후렴의 두 번째 성부는 음높이와 타이밍을 조정했고, ②의 음정은 직접 편곡했어요. 마지막 허밍은 서윤이 맡았어요.</p>
+</details></main>
+<script>
+const $=id=>document.getElementById(id), p=$('player'), sample=$('sample');
+const lines=[[0,8.1,'창문 위에 빗방울이 노래하면','서윤'],[8.65,16.8,'따뜻한 잔에 오늘을 내려놓아','게스트'],[18.25,24.06,'천천히 흘러가도 좋아','서윤 + 게스트'],[24.06,30.2,'이 순간은 우리 곁에 머물러','서윤 + 게스트'],[32.4,34.9,'마지막 허밍','서윤']];
+let key='octave',layer='',repeat=false,seek=0;
+const path=location.protocol==='file:'?'../../outputs/voice-test/duet/listen/':'/';
+sample.src=path+'reference.wav';
+p.onplay=()=>sample.pause();sample.onplay=()=>p.pause();
+function play(){p.play().catch(e=>{if(e.name!=='AbortError')$('msg').textContent='재생할 수 없어요. WAV 파일을 확인하세요.'})}
+function jump(t){seek=t;p.currentTime=t;play()}
+function loop(flag){repeat=flag;$('loop').setAttribute('aria-pressed',flag)}
+const buttons=lines.map(([at,end,words],i)=>{
+ const b=document.createElement('button');
+ const t=document.createElement('small');t.textContent='0:'+String(Math.floor(at)).padStart(2,'0');
+ const part=document.createElement('span');part.className='singer';
+ b.append(t,words,part);b.onclick=()=>{if(i!==2&&i!==3)loop(false);jump(at)};
+ $('lyrics').append(b);return b
+});
+function singer(i){
+ if(layer==='original')return '원곡';
+ if(layer==='solo')return '서윤';
+ if(layer==='-guest')return [0,4].includes(i)?'쉼':'게스트';
+ return lines[i][3]
+}
+function show(){
+ const t=p.currentTime;
+ if(repeat&&t>=30.35){p.currentTime=18.25;return}
+ const i=lines.findIndex(([a,b])=>t>=a&&t<b);
+ $('who').textContent=i<0?(t>=35?'연주':''):singer(i);
+ buttons.forEach((b,k)=>b.classList.toggle('live',k===i))
+}
+function load(){
+ const running=!p.paused;
+ if(p.readyState)seek=p.currentTime;
+ const single=['original','solo'].includes(layer);
+ const file=(single?layer:key+layer)+'.wav';
+ $('save').href=p.src=path+file;
+ document.querySelectorAll('[data-key]').forEach(b=>{
+   const chosen=b.parentElement.id==='arrange'?(!single&&key===b.dataset.key):layer===b.dataset.key;
+   b.setAttribute('aria-pressed',chosen)
+ });
+ $('now').textContent=single?(layer==='solo'?'서윤 독창':'YuE2 원곡'):({octave:'옥타브 듀엣',harmony:'화음 듀엣',unison:'같은 음 듀엣'})[key];
+ $('msg').textContent=layer==='-guest'?'게스트는 두 번째 줄부터 불러요. 첫 줄과 마지막 허밍은 무음이에요.':'가사 한 줄을 누르면 해당 구간부터 들어요. 세 편곡의 차이는 후렴에서 들을 수 있어요.';
+ buttons.forEach((b,i)=>b.lastChild.textContent=singer(i));
+ p.currentTime=seek;
+ if(running)play();
+ show()
+}
+for(const b of document.querySelectorAll('[data-key]'))b.onclick=()=>{
+ if(b.parentElement.id==='arrange'){key=b.dataset.key;if(layer==='solo'||layer==='original')layer=''}
+ else layer=b.dataset.key;
+ load()
+};
+p.ontimeupdate=show;
+$('start').onclick=()=>{loop(false);jump(0)};
+$('chorus').onclick=()=>jump(18.25);
+$('loop').onclick=()=>{loop(!repeat);if(repeat)jump(18.25)};
+load()
+</script></html>

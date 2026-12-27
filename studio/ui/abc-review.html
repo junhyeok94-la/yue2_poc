@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미정 · ABC 분리 생성 비교</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e28;--green:#007451;--line:#dfe9e4;--muted:#586e65}
+body{margin:0;background:#f6f9f7;color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:850px;margin:auto;padding:clamp(22px,5vh,60px) 20px}
+.row,header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:24px}a{color:var(--green);text-decoration:none;font-weight:bold}
+header a{font-size:20px;letter-spacing:-1px}header span,small,#time,footer,p{font-size:13px;color:var(--muted)}
+h1,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h1 span{font-size:15px;color:var(--green);vertical-align:middle;margin-left:10px;letter-spacing:0}
+section{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 20px #12342605}
+button{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font:inherit;font-weight:600;color:inherit;background:white;border-radius:11px;border:1px solid var(--line);padding:9px 14px}
+button:hover{border-color:#71ad96}button[aria-pressed=true]{background:#ebf7f1;border-color:var(--green);color:var(--green)}
+button:disabled{opacity:.45;cursor:wait}.push{margin-left:auto}
+.tabs{border-radius:12px;background:#f0f5f2;padding:4px;display:flex;gap:2px}
+.tabs button{background:transparent;border:0;font-size:13px;padding:8px 12px}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0001}
+#plot{position:relative;margin:18px 0 12px;border-radius:10px;overflow:hidden;background:#f5f9f7}
+canvas{width:100%;display:block;height:106px}
+input[type=range]{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#plot:focus-within{outline:2px solid var(--green)}
+#play{background:var(--green);color:white;min-width:96px;justify-content:center}
+#time{font-variant-numeric:tabular-nums}
+nav{margin:18px 0 6px;gap:6px}nav button{font-size:13px;padding:8px 12px}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 14px}
+#options button{text-align:left;padding:16px;min-height:86px}
+#options small{display:block;font-weight:400;margin-top:2px}
+b{font-size:18px;display:grid;place-items:center;background:#edf4f0;border-radius:12px;width:42px;height:42px;flex:none}
+[aria-pressed=true] b{background:var(--green);color:white}
+footer{margin-top:16px;padding:0 4px}
+#download{border-bottom:1px solid var(--green);font-size:14px}
+#status{margin-top:10px}#status:empty{display:none}
+@media(max-width:620px){
+ main{padding:17px 12px}#options{grid-template-columns:1fr;gap:7px;margin:14px 0}
+ #options button{min-height:0;padding:10px 12px;font-size:14px}
+ header{margin-bottom:14px}canvas{height:72px}#download{margin-left:0}
+ nav button,.tabs button{font-size:12px;padding:7px 9px}
+ h1{font-size:24px}h1 span{font-size:13px}#plot{margin-top:12px}
+ .row{gap:9px}footer{gap:6px}footer .push{display:none}
+}
+details{margin:17px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:14px}details p{margin-top:10px}
+.raw{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.raw audio{height:34px;width:min(100%,320px)}.raw span{flex:1;min-width:150px}
+pre{font:inherit;white-space:pre-wrap;line-height:1.9}small{line-height:1.5}
+@media(max-width:620px){.tabs{margin:0;width:100%;justify-content:space-between}.tabs button{padding:7px 6px}.raw audio{width:100%;order:3}#download{font-size:12px}#play{min-width:70px;padding:8px}#time{font-size:12px}}
+</style>
+<main>
+<header><a href="/">한 소절</a><span>YuE2　/　ABC 분리 생성 비교</span></header>
+<section>
+<div class="row">
+<h1 id="song">미정 <span>태연 v5</span></h1>
+<div class="tabs push"><button id="full" aria-pressed="true">태연 v5</button><button id="solo" aria-pressed="false">보컬만</button><button id="before" aria-pressed="false">변환 전</button><button id="music" aria-pressed="false">반주만</button></div>
+</div>
+<div id="plot"><canvas></canvas><input id="seek" type="range" min="0" max="74" step="0.01" value="0" aria-label="재생 위치"></div>
+<div class="row">
+<button id="play" disabled>▶ 재생</button><span id="time">0:00 / 1:14</span>
+<a class="push" id="download" href="A.wav" download>선택한 WAV 저장 ↓</a>
+</div>
+<nav aria-label="구간 재생">
+<button data-section="all" aria-pressed="true">처음부터</button>
+<button data-section="chorus">중반 반복</button>
+<button data-section="bridge">후반 반복</button>
+</nav>
+<p id="hint">후반 반복을 누르면 “눈이 내리면 모든 게 지워질까”를 비교할 수 있어요.</p>
+<div id="options">
+<button data-id="A" aria-pressed="true"><b>A</b><span>기준곡<small>한 번에 생성한 곡의 보컬을 변환</small></span></button>
+<button data-id="B"><b>B</b><span>별도 반주 + 독창<small>멜로디 악보로 아카펠라 요청</small></span></button>
+<button data-id="C"><b>C</b><span>별도 반주 + 가이드 보컬<small>코드가 있는 악보로 단독 리드 요청</small></span></button>
+<button data-id="D"><b>D</b><span>기준곡 반주 + 독창<small>B와 같은 목소리로 반주만 교체</small></span></button>
+</div>
+<p>재생 중 A–D를 누르면 같은 위치에서 전환돼요. B와 C는 반주가 같고, B와 D는 보컬이 같아요.</p>
+<p id="status" role="status">음원을 준비하고 있어요…</p>
+<details><summary>생성 원본과 ABC 악보</summary>
+<p>같은 시드로 새로 만든 기준곡에 맞춰 발음과 코드 진행을 자동 정렬했어요. 반주에 목소리가, 독창에 악기가 섞여 자동 분리를 거쳤어요. 위의 ‘변환 전’은 정렬된 원래 목소리와 반주를 합친 버전이에요.</p>
+<p id="pick"></p><div id="raw"></div>
+<p>반주 실험에는 <a href="https://huggingface.co/Mothersuperior/YuE2-instrumental-cot-full-loras" target="_blank" rel="noreferrer">Mothersuperior의 YuE2 instrumental LoRA</a>를 사용했어요. 기본 모델만 쓴 첫 시도도 남겨뒀어요.</p></details>
+<details><summary>미정 가사와 스타일</summary><pre id="lyric"></pre></details>
+</section>
+<footer><span id="loud"></span><span class="push">1–4 전환　·　Space 재생</span></footer>
+</main>
+<script src="player.js"></script>
+</html>

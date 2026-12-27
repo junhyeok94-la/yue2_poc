@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>한 소절 · 작업실</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="production.css">
+</head>
+<body>
+<aside id="rail" aria-label="스튜디오 메뉴">
+  <div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true"><path d="M4 20v-5m7 12V8m7 23V3m7 22V9m7 10v-5" stroke="currentColor" stroke-linecap="round" stroke-width="4.7" transform="skewX(-10) translate(3)"/></svg>한 소절
+    <button class="icon push" data-icon="panel" onclick="sidebar(false)" aria-label="메뉴 접기"></button>
+  </div>
+  <button id="new" data-icon="plus" onclick="newSong()">새 곡 쓰기</button>
+  <nav aria-label="작업 공간">
+    <button class="active" data-icon="sliders" id="writeTab" onclick="view(0);mode(false)">작업실</button>
+    <button data-icon="micStand" onclick="view(1)">가수</button>
+    <button data-icon="disc" onclick="view(2)">음반</button>
+  </nav>
+  <div id="shelf">
+    <div id="history" hidden><h3>최근 대화</h3><div id="drafts"></div></div>
+    <button id="listenTab" onclick="view(0);mode(true)">지난 녹음 <span data-icon="right"></span></button>
+    <button class="take" onclick="openTake(0)"><span class="cover"></span><span>비 오는 창가<small>카페의 재즈</small></span></button>
+    <button class="take" onclick="openTake(1)"><span class="cover pop"></span><span>비 오는 창가<small>밝은 인디 팝</small></span></button>
+  </div>
+  <button id="about" data-icon="info" onclick="$('helpDialog').showModal()">시안 안내<span class="push">v1.0</span></button>
+</aside>
+<button id="veil" aria-label="메뉴 닫기" onclick="sidebar(false)"></button>
+<main>
+  <header>
+    <button id="openRail" class="icon" data-icon="panel" onclick="sidebar(true)" aria-label="메뉴 열기"></button>
+    <button id="rename" onclick="renameSong()" title="곡 제목 바꾸기"><span id="title">제목 없는 곡</span><span data-icon="pen"></span></button>
+    <b id="otherTitle" hidden></b>
+    <button id="showNotes" class="push" data-icon="notebook" aria-controls="notebook" aria-expanded="false" onclick="toggleNotes()"><span>곡 노트</span></button>
+    <button id="back" class="push" data-icon="back" hidden onclick="view(0);mode(false)">작업실</button>
+  </header>
+  <section id="studio">
+    <div id="write" class="empty">
+      <div id="conversation">
+        <div id="chat" role="log" aria-label="서윤과의 대화" aria-live="polite"></div>
+        <button class="icon" data-icon="down" id="latest" aria-label="최근 메시지로 이동" hidden onclick="bottom()"></button>
+        <div id="dock">
+          <div id="welcome">
+            <svg id="ribbon" viewBox="0 0 150 82" aria-hidden="true">
+              <defs><linearGradient id="ink" x1="0" y1=".2" x2="1" y2=".7">
+                <stop stop-color="#4ed8a9"/><stop offset=".36" stop-color="#009e6c"/><stop offset=".65" stop-color="#006847"/><stop offset="1" stop-color="#18b886"/>
+              </linearGradient></defs>
+              <g id="threads" fill="none" stroke="url(#ink)" stroke-width="1.7" stroke-linecap="round"></g>
+            </svg>
+            <h1>오늘은 어떤 곡을 만들까요?</h1>
+          </div>
+          <div id="guide" hidden><button id="example" onclick="example()"></button><button class="icon" data-icon="close" aria-label="예시 그만 보기" onclick="song.step=prompts.length;draw()"></button></div>
+          <div id="composer">
+            <div id="context" hidden><span id="scope"></span><button id="clear" class="icon" aria-label="선택 해제" data-icon="close" onclick="setMode('talk')"></button></div>
+            <div id="record" hidden><span id="time"></span><button onclick="endRecording(true)">취소</button><button class="primary" onclick="endRecording(false)">녹음 완료</button></div>
+            <textarea id="text" rows="1" aria-label="서윤에게 말하기" placeholder="서윤에게 아이디어를 들려주세요"></textarea>
+            <div id="tools">
+              <button id="plus" class="icon" aria-label="추가 도구" data-icon="plus" aria-expanded="false" aria-controls="toolsMenu"></button>
+              <div class="floatMenu" id="toolsMenu" hidden>
+                <button data-icon="lyrics" onclick="setMode('lyrics')">가사로 담기</button>
+                <button data-icon="sun" onclick="setMode('mood')">분위기 잡기</button>
+                <button data-icon="clip" onclick="attach()">파일 추가 <small>오디오, TXT</small></button>
+                <input id="file" type="file" accept="audio/*,.txt" hidden>
+              </div>
+              <button id="singer" aria-expanded="false" aria-controls="singerMenu"><span data-icon="wave"></span><span id="artistName"></span><span data-icon="chevron"></span></button>
+              <div class="floatMenu" id="singerMenu" hidden></div>
+              <button id="mic" class="icon push" aria-label="허밍 녹음" data-icon="mic"></button>
+              <button id="send" class="icon" aria-label="보내기" data-icon="up" onclick="send()" disabled></button>
+            </div>
+          </div>
+          <div id="status" role="status"></div>
+          <div id="starters">
+            <button data-icon="lyrics" onclick="setMode('lyrics')">가사 쓰기</button>
+            <button data-icon="wave" onclick="startRecording()">허밍 녹음</button>
+            <button data-icon="sun" onclick="setMode('mood')">분위기 잡기</button>
+            <button data-icon="chat" onclick="example()">예시 대화</button>
+          </div>
+          <div id="foot">시안의 답변은 예시예요. 새로고침하면 대화가 사라져요.</div>
+        </div>
+      </div>
+      <aside id="notebook" hidden aria-label="곡 노트">
+        <div class="row"><h2>곡 노트</h2><button class="icon push" data-icon="close" onclick="toggleNotes(false)" aria-label="곡 노트 닫기"></button></div>
+        <div id="pages">
+          <div id="albumLinks"></div>
+          <button class="choice" onclick="studioCast()" data-icon="micStand">참여 가수와 파트</button>
+          <small id="castSummary"></small>
+          <p id="empty">아직 담아둔 아이디어가 없어요.</p>
+          <div id="mood"></div>
+          <div id="words"></div>
+          <div id="log"></div>
+          <div id="summary" hidden><h3>생성 전 확인</h3><div id="payload"></div>
+            <small>곡 전체를 새로 만드는 설정이에요. 시안에서는 기존 녹음으로 듣기를 체험할 수 있어요.</small>
+            <button class="choice" onclick="mode(true)">지난 녹음 듣기</button>
+          </div>
+        </div>
+        <button id="preview" class="primary" hidden onclick="preview()">한 곡 만들기 · 입력 확인</button>
+        <button id="addLyrics" class="choice" onclick="toggleNotes(false);setMode('lyrics')">가사 추가</button>
+      </aside>
+    </div>
+<div id="takes" class="page" hidden>
+<div class="row"><h1>비 오는 창가</h1><small class="push">보관한 원곡　/　가수 미지정</small></div>
+<p class="sub">같은 장면에서 출발한 두 곡입니다. 실제 생성 당시의 스타일과 가사가 모두 달라요. 서윤 음색을 입히기 전 녹음입니다.</p>
+<div class="grid"><article><em>01　/　지난 녹음</em><div id="tracks"></div>
+<h2 id="listenTitle"></h2><audio id="player" preload="none" controls></audio>
+<div class="row"><button class="choice" id="mark">＋ 여기 기억</button><button id="choose" class="primary push">이 곡 채택</button></div>
+<div id="marks"></div><p class="sub" id="message" aria-live="polite"></p>
+<div id="approval" class="thin" hidden><p id="winner"></p><button class="accent" id="toAlbum">음반에 담기 →</button></div>
+</article><aside><em>02　/　이때 보낸 가사</em>
+<div id="sheet"></div></aside></div>
+</div></section>
+<section hidden class="page library" id="artists" aria-label="내 가수"></section>
+<section hidden class="page library" id="records" aria-label="내 음반"></section>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle"></dialog>
+<dialog id="helpDialog" aria-labelledby="infoTitle">
+  <div class="row"><h2 id="infoTitle">한 소절 시안</h2><button class="icon push" data-icon="close" onclick="$('helpDialog').close()" aria-label="안내 닫기"></button></div>
+  <p>예시 대화로 가사를 만들고, 곡 노트에서 한 줄을 골라 디렉을 남겨 보세요. 직접 쓴 메시지는 메모로 남고 AI 생성은 실행되지 않아요.</p>
+  <p>가수와 음반은 이 탭에서만 관리해요. 학습은 시뮬레이션이며 원본 파일과 실제 모델은 그대로예요. 새로고침하면 대화와 작업 내용이 사라져요.</p>
+  <p>Enter로 보내고 Shift + Enter로 줄을 바꿔요. 가사를 쓸 때는 Enter로 줄을 바꾸고 Ctrl + Enter로 담아요.</p>
+</dialog>
+<dialog id="titleDialog" aria-label="곡 제목 바꾸기">
+  <form id="titleForm">
+    <label for="name">곡 제목</label>
+    <input id="name" type="text" maxlength="70" required autocomplete="off" placeholder="제목 없는 곡">
+    <div class="row"><button type="button" class="push" onclick="$('titleDialog').close()">취소</button><button class="primary">저장</button></div>
+  </form>
+</dialog>
+<script src="media.js"></script>
+<script src="library.js"></script>
+<script src="production.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>후렴 비교 · 한 소절</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f1;color:#202624;margin:auto;width:min(920px,92%);font:16px/1.6 "Malgun Gothic",sans-serif;letter-spacing:-.04em}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #d5d5ce}strong{font-size:22px;letter-spacing:-.08em}
+strong:before{content:"";display:inline-block;width:25px;height:20px;transform:skew(-15deg);background:repeating-linear-gradient(90deg,#c34320 0 5px,transparent 5px 9px);margin-right:12px}
+h1{margin:32px 0 6px;font-size:clamp(30px,5vw,46px);letter-spacing:-.085em}small,p{font-size:13px;color:#616860}button,a{font:inherit;font-weight:bold;letter-spacing:inherit;color:inherit;background:none;cursor:pointer;padding:10px;border:1px solid #cecec5}button:hover{background:#e9e9df}
+#versions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:23px 0}#versions button{text-align:left;padding:18px;font-size:18px}button small{display:block;font-weight:400}
+button.on{background:#252c29;color:white}button.on small{color:#ddd}
+#parts{display:flex;gap:4px;flex-wrap:wrap;margin:24px 0}#parts button{font:22px/1.5 Batang,serif;border:none}#parts .on{color:#a83118;background:#f6e2d6}#parts button:first-child{font:14px sans-serif}
+.deck{padding:22px;background:#232926;color:#fff}#play{background:#e96742;color:#181911;border:none;min-width:76px}
+input{width:100%;accent-color:#ec714f;margin:24px 0;cursor:pointer}#clock{font-family:monospace}a{border:0;text-decoration:underline;font-size:13px}#loop.on{color:#282826;background:#fff}#loop:hover{color:#222}
+@media(max-width:620px){#versions{grid-template-columns:1fr}#versions button{padding:10px}#versions small{display:inline;margin-left:10px}h1{margin-top:16px}#parts button{font-size:18px;padding:6px}.deck{padding:14px}}
+</style>
+<header><strong>한 소절</strong><small>서윤　 /　 후렴 청취실　 ·　 11.4초</small></header>
+<h1>나는 괜찮아</h1><small>새 테이크 E · F　 /　 B ↔ E로 가창을, C ↔ F로 서윤의 표현을 비교하세요.</small>
+<div id="versions">
+<button>A　기존 방식<small>Heami → 서윤 RVC</small></button>
+<button>B　DiffSinger<small>TIGER v106 · Fresh</small></button>
+<button>C　DiffSinger + RVC<small>TIGER → 서윤 RVC</small></button>
+<button>D　시범 + RVC<small>시범의 원래 발음 · 서윤</small></button>
+<button>E　새 DiffSinger<small>시범의 강약과 리듬 · TIGER</small></button>
+<button>F　새 가창 + RVC<small>시범의 강약과 리듬 · 서윤</small></button></div>
+<div class="row"><button id="ref">내 허밍 듣기</button><small>A–F 키로 전환 · 가사를 누르면 해당 구절부터 재생</small></div>
+<div id="parts"><button>전체</button><button>나는 괜찮아</button><button>이제는</button><button>너 없이도 잘 지내</button><button>정말</button></div>
+<div class="deck"><div class="row"><button id="play">▶ 재생</button><b id="name"></b><span id="clock"></span><button id="loop">반복</button></div>
+<input type="range" min="0" max="11400" step="1" value="0" aria-label="재생 위치"></div>
+<div class="row"><a download id="save">현재 WAV 저장</a><small>청취용 평균 음량 보정 · 저장은 원래 음량</small></div>
+<p>E는 시범의 음높이 변화와 강세를 따라 자음과 모음의 길이를 다시 정했습니다. F는 E에 서윤의 2분 모델을 적용하고 강약을 다시 맞췄습니다. D와 내 허밍에는 원래 가사가 들립니다.</p>
+<p>TIGER DiffSinger v106 by tigermeat / neutrogic · 개인 비상업 청취용</p>
+<script>
+const files=MEDIA;
+const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('#versions button'),$('ref')],parts=[...document.querySelectorAll('#parts button')],seek=document.querySelector('input');
+const ranges=[[0,11.4],[.65,3.78],[3.78,5.97],[5.97,10.25],[10.25,11.4]];
+let ctx,source,buffer=[],idx=5,part=0,t=0,start=0,loop=false,busy=false;
+function now(){return source?ctx.currentTime-start:t}
+function stop(){t=now();if(source){source.stop();source=null}}
+function panel(){
+ buttons.forEach((b,i)=>b.classList.toggle('on',i===idx));
+ parts.forEach((b,i)=>b.classList.toggle('on',i===part));
+ $('name').textContent=buttons[idx].firstChild.textContent;
+ $('save').href=files[idx].url;$('save').download=files[idx].file;
+ $('loop').classList.toggle('on',loop);
+}
+async function play(){
+ if(busy)return;busy=true;
+ try{
+ if(!ctx)ctx=new AudioContext();
+ await ctx.resume();
+ if(!buffer.length)buffer=await Promise.all(files.map(async m=>ctx.decodeAudioData(await (await fetch(m.url)).arrayBuffer())));
+ stop();const [a,b]=ranges[part];if(t<a||t>=b-.005)t=a;
+ source=ctx.createBufferSource();source.buffer=buffer[idx];let g=ctx.createGain();g.gain.value=files[idx].gain;
+ source.connect(g).connect(ctx.destination);start=ctx.currentTime-t;source.start(0,t,b-t)
+ }finally{busy=false}
+}
+buttons.forEach((b,i)=>b.onclick=()=>{if(busy)return;stop();idx=i;panel();play()});
+parts.forEach((b,i)=>b.onclick=()=>{if(busy)return;stop();part=i;t=ranges[i][0];panel();play()});
+$('play').onclick=()=>source?stop():play();
+$('loop').onclick=()=>{loop=!loop;panel()};
+seek.oninput=()=>{let running=source;stop();t=seek.value/1000;if(t<ranges[part][0]||t>=ranges[part][1])part=0;panel();if(running)play()};
+function tick(){
+ if(source&&now()>=ranges[part][1]){stop();t=ranges[part][0];if(loop)play()}
+ $('play').textContent=source?'Ⅱ 정지':'▶ 재생';seek.value=now()*1000;
+ $('clock').textContent=now().toFixed(2)+' / 11.40';requestAnimationFrame(tick)}
+document.onkeydown=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;let n='abcdef'.indexOf(e.key.toLowerCase());if(n>=0)buttons[n].click();if(e.code==='Space'){e.preventDefault();$('play').click()}};
+panel();tick()
+</script></html>

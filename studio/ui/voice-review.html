@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보컬 비교 · 한 소절</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f9f7;color:#132c25;font:15px/1.6 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:670px;margin:auto;padding:8vh 20px}section{background:white;border:1px solid #dce7e1;border-radius:20px;padding:clamp(16px,4vw,32px);margin:26px 0}
+h1{font-size:clamp(24px,5vw,34px);letter-spacing:-1px;margin:16px 0 6px}p{color:#547064;margin:6px 0 18px}a{color:#007351;text-decoration:none;font-weight:700}nav{display:flex;gap:6px}
+button{flex:1;font:inherit;background:#eef4f1;color:#214a3b;cursor:pointer;border:0;border-radius:10px;padding:12px 4px}
+button[aria-pressed=true]{background:#007452;color:white;font-weight:bold}
+audio{width:100%;display:block;margin:20px 0 12px}input{accent-color:#007452}
+hr{border:0;border-top:1px solid #e0e9e4;margin:28px 0}h2{margin:0;font-size:19px}
+</style>
+<main>
+<a href="/">한 소절　/　작업실</a>
+<h1 id="title">보컬 비교</h1>
+<p>재생하면서 버튼을 바꾸면 같은 위치에서 이어집니다.</p>
+<section>
+<nav><button data-name="original">생성 원곡</button><button data-name="before" aria-pressed="true">기존 변환</button><button data-name="after">개선 변환</button></nav>
+<audio id="clip" src="before.wav" controls loop></audio>
+<label><input id="loop" type="checkbox" checked> 구간 반복</label>
+<hr>
+<h2>개선본 전체 듣기</h2>
+<audio id="full" src="repaired.wav" controls preload="metadata"></audio>
+<a href="repaired.wav" download="개선본.wav">전체 WAV 저장 ↓</a>
+</section>
+<p>작업실의 기존 녹음과 가수 모델은 그대로 유지됩니다.</p>
+</main>
+<script src="player.js"></script>
+</html>

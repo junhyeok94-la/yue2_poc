@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>한 소절 · 서윤의 답변 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:34px 24px 80px;max-width:1050px;font:16px/1.7 'Malgun Gothic',sans-serif;color:#14261e;word-break:keep-all;overflow-wrap:anywhere}
+header,nav,.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,h3{letter-spacing:-.04em;line-height:1.42}
+h1{margin:24px 0 6px;font-size:clamp(24px,4vw,34px)}h2{margin:12px 0;font-size:22px}h3{font-size:18px;margin:0}
+em,summary,header b,.badge{font-style:normal;color:#00744d;font-weight:700}button,summary{cursor:pointer}
+small,summary,#note{font-size:14px}small,#note{color:#5d7067}#source{margin:10px 0;display:block}
+button{font:inherit;font-size:14px;font-weight:600;background:white;color:#165d43;border-radius:10px;border:1px solid #cfdfd7;min-height:40px;padding:8px 16px}
+button:disabled{opacity:.4;cursor:default}button:not(:disabled):hover{background:#f2faf6}button.chosen,button.chosen:not(:disabled):hover{background:#00744d;border-color:#00744d;color:white}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0 14px}
+article{border:1px solid #d9e4df;border-radius:18px;padding:22px;display:flex;flex-direction:column}article.on{background:#f2faf6;border-color:#00744d}
+pre{white-space:pre-wrap;font:inherit;letter-spacing:-.02em}article pre{flex:1}details pre{font-size:14px;background:#f6f8f7;border-radius:12px;padding:14px}
+#dots{display:flex;gap:5px;margin:25px 0;flex-wrap:wrap}#dots button{flex:1;padding:2px;min-width:26px;min-height:30px;font-size:12px;border-radius:6px}#dots .mark{background:#dff3e9;border-color:#dff3e9}
+#result:not(:empty){background:#edf8f2;padding:14px 18px;border-radius:14px;margin:12px 0;white-space:pre-line}footer{margin-top:30px;border-top:1px solid #e2e9e5;padding-top:20px}#note{margin:0}
+@media(max-width:680px){body{padding:20px 16px}#grid{grid-template-columns:1fr}article{padding:16px}button{padding:8px 12px}}
+</style>
+<header><b>한 소절　/　블라인드 테스트</b><button id="reveal">모델 공개</button></header>
+<h1>어느 서윤과 작업하고 싶나요?</h1>
+<p id="note">한국어가 자연스럽고 디렉을 정확히 이해한 쪽을 골라 보세요. 문항마다 모델의 좌우 순서가 달라져요.</p>
+<div id="result" aria-live="polite"></div>
+<div id="dots"></div>
+<div class="spread"><span class="badge" id="step"></span><small id="progress"></small></div>
+<h2 id="q"></h2>
+<details id="more"><summary>두 모델에 준 원고와 맥락</summary><pre id="context"></pre></details>
+<small id="source"></small>
+<main id="grid"></main>
+<nav><button id="prev">← 이전</button><button id="tie">비슷해요</button><button id="next">다음 →</button></nav>
+<footer><details><summary>비교 방법과 한계</summary>
+<p>각 문항은 같은 원고, 질문, 검색 구절로 한 번씩 실행했어요. Momentom 네 문항은 당시 기록에서 같은 대화 맥락을 각각 복원했어요. ‘진행해’에는 브리지를 넣을 위치와 계획을 양쪽에 똑같이 줬어요. 두 모델이 이어간 자유 대화는 아니에요.</p>
+<p>같은 작업실 코드가 응답 형식과 구간 배치, 일부 문구를 정해요. 본문과 제안 가사, 편곡 메모를 비교할 수 있어요. 시간은 모델을 먼저 불러온 뒤 검색과 로딩을 제외하고 내부 재시도를 포함해 측정했어요. 음원 생성과 가창은 평가하지 않았어요.</p>
+<p>선택은 가능한 경우 이 브라우저에만 남아요. 다른 곳으로 보내거나 모델 학습에 쓰지 않아요.</p></details></footer>
+<script>
+const data=/*DATA*/,rows=data.rows,key='compare-'+data.id,$=id=>document.getElementById(id);
+let picks={},pos=0,show=false;
+try{picks=JSON.parse(localStorage.getItem(key))||{}}catch{}
+function choose(value){
+ if(picks[pos]===value)delete picks[pos];else picks[pos]=value;
+ try{localStorage.setItem(key,JSON.stringify(picks))}catch{}
+ draw()
+}
+function go(i){pos=i;$('more').open=false;draw();window.scrollTo(0,0)}
+function add(p,tag,txt){const n=document.createElement(tag);n.textContent=txt;p.append(n);return n}
+function draw(){
+ const row=rows[pos],val=picks[pos];
+ $('dots').replaceChildren();rows.forEach((r,i)=>{
+   const n=add($('dots'),'button',i+1);n.onclick=()=>go(i);n.title=r.label;n.className=i===pos?'chosen':picks[i]!=null?'mark':''
+ });
+ $('step').textContent=String(pos+1).padStart(2,'0')+'　'+row.label;
+ $('progress').textContent=Object.keys(picks).length+' / '+rows.length+' 선택';
+ $('q').textContent=row.query;$('context').textContent=row.context;
+ $('source').textContent=row.source?'공통 참고 자료　'+row.source:'';
+ $('grid').replaceChildren();row.replies.forEach((r,i)=>{
+   const a=add($('grid'),'article','');if(val===i)a.className='on';
+   const top=add(a,'div','');top.className='spread';
+   add(top,'h3',show?r.model:'답변 '+('AB'[i]));if(show)add(top,'small',r.seconds+'초');
+   add(a,'pre',r.text);
+   if(r.revision){
+     const follow=add(a,'details','');
+     add(follow,'summary','후렴만 쓰도록 앱 수정 후 재검증');
+     add(follow,'pre',r.revision)
+   }
+   const vote=add(a,'button',(val===i?'✓ ':'')+'AB'[i]+' 선택');vote.onclick=()=>choose(i);if(val===i)vote.className='chosen'
+ });
+ $('prev').disabled=!pos;$('next').disabled=pos===rows.length-1;$('tie').className=val===2?'chosen':'';
+ $('reveal').textContent=show?'모델 가리기':'모델 공개';
+ $('result').textContent=show?Object.entries(data.stats).map(([name,s])=>name+'　'+rows.filter((r,i)=>r.replies[picks[i]]?.model===name).length+'표　·　응답 중앙값 '+s.median+'초').join('\n')+'\n동점　'+Object.values(picks).filter(x=>x===2).length+'건':''
+}
+$('prev').onclick=()=>go(pos-1);$('next').onclick=()=>go(pos+1);$('tie').onclick=()=>choose(2);$('reveal').onclick=()=>{show=!show;draw()};draw()
+</script></html>

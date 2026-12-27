@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 소절 · ACE-Step 가사 비교</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f1;color:#222822;max-width:900px;width:92%;margin:24px auto 100px;font:15px/1.6 'Malgun Gothic',sans-serif;letter-spacing:-.035em}
+header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid #cacbc2;padding-bottom:18px}
+strong{font-size:22px;letter-spacing:-.08em}strong:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,#c04c2d 0 5px,transparent 5px 9px);width:26px;height:21px;transform:skew(-14deg);margin-right:12px}
+h1{font-size:clamp(28px,4vw,42px);margin:28px 0 5px;letter-spacing:-.085em}
+small,p{font-size:13px;color:#666960}small{display:block;font-weight:400}button,a{color:inherit;font:inherit;font-weight:bold;letter-spacing:inherit;background:none;border:1px solid #cbcec6;cursor:pointer;padding:10px 14px}button:hover{background:#ecebe4}
+nav{display:flex;flex-wrap:wrap;margin:18px 0}nav button{font:20px Batang,serif;border:none}nav .on{background:#fae0d1;color:#a33319}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}#list button{text-align:left}
+button.on{background:#202822;color:white}button.on small{color:#ddd}
+.deck{padding:18px 20px;background:#202822;color:white;margin:12px 0}.deck button:hover,.deck button.on{background:white;color:#212721}#play{background:#ec805a;border:none;color:#1b1f1d}input{width:100%;margin:16px 0 0;accent-color:coral}
+a{border:0;font-size:13px;padding:4px}#clock{font:14px monospace}#info{padding:12px 0}details{margin-top:18px}summary{cursor:pointer;color:#5a5e59}#extra{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:560px){#list{grid-template-columns:1fr 1fr}button{padding:8px}.row{gap:6px}nav button{font-size:17px}}
+</style>
+<header><strong>한 소절</strong><small>ACE-Step 1.5　/　가사 전달력 실험</small></header>
+<h1>나는 괜찮아</h1>
+<small>같은 허밍 · 같은 네 줄 · 자동 생성 · 11.4초</small>
+<nav id="parts"></nav>
+<div id="list"></div>
+<div class="deck"><div class="row"><button id="play">▶ 재생</button><b id="name"></b><span id="clock"></span><button id="loop">반복</button></div>
+<input type="range" id="seek" min="0" max="11.4" step=".01" aria-label="재생 위치"></div>
+<div class="row"><button id="ref">내 허밍</button><button id="reset">구간 처음부터</button><a id="save" download>현재 WAV 저장</a></div>
+<div id="info" aria-live="polite"></div>
+<details><summary>나머지 실험 결과 듣기</summary><div id="extra"></div></details>
+<p>가사 버튼으로 구절을 선택하고 반복을 켠 뒤 버전을 바꿔 보세요. 음량은 재생할 때만 맞춥니다. 구절 경계는 녹음에서 자동 추정했습니다.</p>
+<p>Guide Vocal: CHiAKi (DiffSinger) v1.8.3 · TIGER v106 by tigermeat / neutrogic · 개인 비상업 청취용</p>
+<script>
+const {rows,parts}=MANIFEST;
+const $=id=>document.getElementById(id),buttons=[],modes=[];
+let ctx,playing,idx=0,seg=0,t=0,start,repeat=false,ticket=0;
+const buffers={};
+function now(){return playing?ctx.currentTime-start:t}
+function stop(){ticket++;t=now();if(playing)playing.stop();playing=null}
+function draw(){
+ const item=rows[idx];
+ buttons.forEach((b,i)=>b.classList.toggle('on',idx===i));modes.forEach((b,i)=>b.classList.toggle('on',seg===i));
+ $('name').textContent=item.title;$('info').textContent=item.note;$('save').href=item.file;$('save').download=item.file;
+ $('loop').classList.toggle('on',repeat)
+}
+async function play(){
+ stop();const id=ticket;
+ try{
+ if(!ctx)ctx=new AudioContext();await ctx.resume();
+ const f=rows[idx];if(!buffers[f.file])buffers[f.file]=await ctx.decodeAudioData(await (await fetch(f.file)).arrayBuffer());
+ if(id!==ticket)return;
+ const [_,a,b]=parts[seg];if(t<a||t>=b-.01)t=a;
+ playing=ctx.createBufferSource();playing.buffer=buffers[f.file];const gain=ctx.createGain();gain.gain.value=f.gain;
+ playing.connect(gain).connect(ctx.destination);start=ctx.currentTime-t;playing.start(0,t,b-t)
+ }catch(e){$('info').textContent='음원 재생 실패 · '+e}
+}
+rows.forEach((r,i)=>{let b=r.raw?$('ref'):document.createElement('button');if(!r.raw){b.innerHTML=r.title+'<small>'+r.label+'</small>';$(r.extra?'extra':'list').append(b)}
+ b.onclick=()=>{stop();idx=i;draw();return play()};buttons.push(b)});
+parts.forEach(([label,a],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{stop();seg=i;t=a;draw();return play()};modes.push(b);$('parts').append(b)});
+$('play').onclick=()=>playing?stop():play();$('loop').onclick=()=>{repeat=!repeat;draw()};$('reset').onclick=()=>modes[seg].click();
+$('seek').oninput=()=>{const p=playing;stop();t=+$('seek').value;if(t<parts[seg][1]||t>=parts[seg][2])seg=0;draw();if(p)play()};
+function tick(){if(playing&&now()>=parts[seg][2]){stop();t=parts[seg][1];if(repeat)play()}
+ $('seek').value=now();$('clock').textContent=now().toFixed(2)+' / 11.40';$('play').textContent=playing?'Ⅱ 정지':'▶ 재생';requestAnimationFrame(tick)}
+draw();tick();
+</script></html>

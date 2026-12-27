@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한 소절 · 작사 레퍼런스</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1260px;padding:32px 4%;font:15px/1.65 "Malgun Gothic",sans-serif;color:#162b23;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.045em;line-height:1.35}h1{font-size:32px;margin:16px 0 8px}h2{font-size:26px}h3{font-size:14px;margin:22px 0 4px;color:#007451}small,summary,#count,footer{font-size:13px;color:#50685e}header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,.row{justify-content:space-between}
+a,b{color:#006b48}a{text-underline-offset:4px}input,select,button{background:white;padding:9px 12px;font:inherit;color:inherit;border:1px solid #dbe6df;border-radius:9px;min-width:0;max-width:100%}button,summary,select{cursor:pointer}button:hover,button.on{background:#e6f5ed;color:#005739}input{flex:1;min-width:200px}nav{margin:24px 0 14px}
+#insight{background:#f3f8f5;border-radius:12px;padding:14px 20px;margin-bottom:18px}#insight p{margin:4px 0;max-width:78ch}
+main{display:grid;grid-template-columns:minmax(285px,35%) 1fr;gap:32px;margin-top:12px;border-block:1px solid #dbe6df;padding:16px 0}
+aside{overflow:auto;height:59vh}aside button{display:block;text-align:left;width:100%;border-color:transparent;margin-bottom:3px}aside span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}article{padding:8px 0 20px;max-width:670px}article p{margin:6px 0}blockquote{margin:8px 0 20px;padding:10px 20px;font-size:19px;line-height:1.8;border-left:3px solid #078455;white-space:pre-line}article a{margin-right:16px}footer{padding:14px 0}footer p{margin:8px 0}details{margin:12px 0}#reset{border:none}#pair{padding:4px 9px;margin:8px 0}
+@media(max-width:760px){body{padding:20px}main{grid-template-columns:1fr;gap:10px}aside{height:170px}h1{font-size:25px}select{flex:auto}article{padding-top:16px}input{flex-basis:100%}}
+</style>
+<header><b>한 소절　 /　 작사 자료실</b><a href="https://koreanmusicawards.com/archive/" target="_blank" rel="noopener">한국대중음악상 아카이브 ↗</a></header>
+<h1>이 장면을 어떻게 부를까</h1><p id="intro"></p>
+<nav><input id="q" aria-label="검색" placeholder="한로로, 청춘, 이별, 말맛…"><select id="genre" aria-label="부문"><option value="">모든 부문</option></select><select id="year" aria-label="시상 연도"><option value="">모든 연도</option></select><select id="award" aria-label="수상 여부"><option value="">수상 · 후보</option><option>수상</option><option>후보</option></select><select id="kind" aria-label="자료 범위"><option value="">한대음 전체 기록</option><option value="lyrics" selected>가사 원문 분석</option><option value="new">추가 분석</option><option value="pending">분석 보류</option><option value="note">선정평 메모</option><option value="tag">선정평 키워드</option></select><button id="reset">초기화</button></nav>
+<div id="insight"></div><div class="row"><b id="count" aria-live="polite"></b><small>가사 분석과 한대음 기록은 별도로 집계해요</small></div>
+<main><aside id="list"></aside><article id="card"></article></main>
+<footer><details><summary>자료 범위와 검증 방법</summary><p>2004–2026년 한국대중음악상 올해의 노래와 장르별 노래 부문에서 확인한 기록입니다. 음반·음악인·특별상은 제외했습니다. 공식 페이지가 검색되지 않았거나 표기가 달라 누락된 곡이 있을 수 있습니다. 중복 집계는 같은 시상 연도, 가수와 곡명을 기준으로 괄호 속 가수 별칭, 기호 및 띄어쓰기를 정리한 추정치입니다.</p>
+<p>선정평 키워드는 공개 페이지의 검색 가능한 본문에 나온 단어나 관련 표현을 자동 분류한 결과입니다. 편곡과 음색에 대한 평도 포함합니다. 키워드 수치는 해당 표현이 확인된 부문별 기록 수이며 가사에 쓰인 단어의 빈도나 수상 원인을 뜻하지 않습니다. 작사 메모, 연습법과 예문은 창작 자료입니다.</p><div id="audit"></div></details></footer>
+<script src="lyric-view.js"></script></html>

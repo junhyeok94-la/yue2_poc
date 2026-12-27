@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비 오는 창가 · 블라인드 청취실</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#00764e;--deep:#005239;--muted:#61716a;--line:#e2e9e5;--mint:#e7f5ee;--wash:#f6f8f7;font:15px/1.55 Pretendard,"Malgun Gothic",sans-serif;letter-spacing:-.03em;color:#192420;word-break:keep-all}
+body,p,h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit;accent-color:var(--green)}
+button,a{cursor:pointer;text-decoration:none}
+button{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 15px;white-space:nowrap}
+button:hover:not(:disabled){background:var(--wash);border-color:#91b5a7}
+button:disabled{cursor:default;color:#697d72}
+button.primary{background:var(--green);color:white;border-color:transparent;font-weight:600}
+button.primary:hover:not(:disabled){background:var(--deep)}
+button.primary:disabled{background:#edf3ef;color:#697b70}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #75cfa9;outline-offset:2px}
+a{color:var(--green)}
+header,main{width:min(960px,92%);margin:auto}
+header,.row,.hero,.rate,.bottom,.brand{display:flex;gap:12px;align-items:center}
+header{padding:19px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+.brand{font-size:19px;color:#172c23;font-weight:700;gap:9px}
+svg{width:29px;height:29px}
+.push{margin-left:auto}
+.sub,small,details,footer{font-size:13px;color:var(--muted)}
+.hero{padding:28px 0;gap:23px}
+.art{width:105px;aspect-ratio:1;flex:none;position:relative;overflow:hidden;border-radius:8px;background:radial-gradient(circle at 64% 39%,#fff5d6 0 7%,transparent 7.6%),linear-gradient(#23536a,#87bac1 23%,#ffce98 50%,#336772 50%,#07303a)}
+.art:before{content:'';position:absolute;inset:50% 0 0;background:repeating-linear-gradient(178deg,transparent 0 3px,#ffedb833 3px 4px),radial-gradient(ellipse 22% 80% at 65% 0,#ffe2af,transparent)}
+.art:after{content:'';position:absolute;inset:0;background:#123c41;clip-path:polygon(0 32%,12% 38%,22% 49%,46% 59%,0 61%)}
+h1{font-size:32px;letter-spacing:-.06em}h2{font-size:19px;letter-spacing:-.045em}
+#tracks{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#tracks button{font-size:21px;display:flex;align-items:center;gap:10px;font-weight:650;justify-content:space-between;padding:12px 15px}
+#tracks button small{font-size:12px;font-weight:500}
+#tracks button[aria-pressed=true]{color:white;background:var(--deep);border-color:transparent}
+#tracks button[aria-pressed=true] small{color:#dbf5e8}
+#playbar{padding:18px 20px 14px;background:var(--wash);border-radius:16px;margin:16px 0 24px}
+audio{display:block;width:100%;height:42px;margin-top:7px}
+#playbar button{padding:6px 12px;font-size:13px}
+#playbar button[aria-pressed=true]{background:var(--mint);border-color:#85c9ad;color:var(--deep)}
+#playbar a{font-size:13px}
+.columns{display:grid;grid-template-columns: .9fr 1.12fr;gap:36px;margin-top:10px}
+#lyrics{white-space:pre-line;font-size:16px;line-height:1.95;margin:14px 0}
+#lyrics b{font-size:13px;color:var(--green);letter-spacing:0}
+details{padding:10px 0}summary{cursor:pointer}details p{margin-top:9px;line-height:1.6}
+.rate{margin:12px 0;gap:6px}
+.rate strong{font-size:14px;font-weight:550;margin-right:auto}
+.rate button{padding:4px;width:38px;height:36px;border-radius:9px;font-size:14px}
+.rate button[aria-pressed=true]{background:var(--mint);border-color:var(--green);color:var(--deep);font-weight:700}
+textarea{display:block;padding:10px 12px;border:1px solid #d6e0da;border-radius:11px;width:100%;height:75px;resize:vertical;font-size:14px}
+.bottom{border-top:1px solid var(--line);margin-top:22px;padding:17px 0 30px;flex-wrap:wrap}
+#feedback{font-size:13px;color:#945319}
+dialog{max-width:min(430px,92vw);border:0;border-radius:18px;padding:24px;box-shadow:0 10px 35px #001a1622}
+dialog::backdrop{background:#00170c55;backdrop-filter:blur(2px)}
+dialog p{line-height:1.7;margin:15px 0}
+#results{margin:12px 0 35px}
+#results p{margin:8px 0}
+.table{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{text-align:right;border-bottom:1px solid var(--line);padding:12px 10px}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+tr.best{background:var(--mint)}
+#results a{display:inline-block;margin-top:13px}
+footer{padding:0 0 30px}
+@media(max-width:800px){
+ .columns{gap:24px;grid-template-columns:.85fr 1.15fr}
+ #tracks button{padding:11px;gap:4px}
+ .rate button{width:33px}
+}
+@media(max-width:670px){
+ body{font-size:14px}.art{width:75px}.hero{gap:16px;padding:19px 0}h1{font-size:26px}.hero .push{display:none}
+ #tracks{gap:5px}#tracks button{flex-direction:column;font-size:17px;padding:6px 1px}
+ #playbar{position:sticky;top:0;padding:12px;margin-bottom:18px;z-index:2}#playbar .row{flex-wrap:wrap;gap:6px}
+ .columns{grid-template-columns:1fr;gap:16px}.columns>div:first-child{order:2}
+ .rate button{width:36px}#lyrics{font-size:15px}
+ .bottom small{width:100%}.bottom{gap:6px}.bottom button{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13v7M10 7v18M16 4v24M22 9v14M28 14v5" fill="none" stroke="#00764e" stroke-width="4" stroke-linecap="round" transform="translate(3 0) skewX(-11)"/></svg>한 소절</div>블라인드 청취실
+<strong class="push" id="count">0 / 6곡</strong></header>
+<main>
+<div class="hero"><div class="art"></div><div><small>같은 가사와 편성으로 만든 여섯 곡</small><h1>비 오는 창가</h1><p class="sub">로파이 재즈　·　로즈 피아노　·　브러시 드럼</p></div><small class="push" id="level"></small></div>
+<div id="tracks" role="group" aria-label="비교할 곡"></div>
+<div id="playbar">
+<div class="row"><h2 id="title">준비 중</h2><button class="push" id="favorite" aria-pressed="false">☆ 내 선택</button><button id="restart">처음부터</button><a id="download" download>WAV ↓</a></div>
+<audio controls id="audio" preload="metadata"></audio>
+</div>
+<div class="columns">
+<div><div class="row"><h2>입력한 가사</h2><button class="push" aria-controls="lyrics" aria-expanded="false" id="lyricsButton">가사 보기</button></div>
+<div id="lyrics" hidden></div><p class="sub" id="firstPass">처음엔 가사를 가린 채 들어보세요. 다음엔 가사를 펼쳐서 빠진 단어와 발음을 확인해 보세요.</p>
+<details><summary>공통 스타일과 비교 조건</summary><p id="style"></p><p>모델마다 새로 만든 세 곡씩 무작위로 섞었어요. 음량과 재생 형식만 맞췄어요. 곡의 길이와 편곡은 그대로예요. 목소리 변환은 적용하지 않았어요.</p></details>
+</div>
+<div><div class="row"><h2 id="rating">이 곡 평가</h2><small class="push">1 아쉬움　→　5 만족</small></div>
+<div id="scores"></div>
+<textarea id="memo" aria-label="청취 메모" placeholder="빠진 가사, 어색한 발음, 마음에 드는 부분 등" maxlength="1200"></textarea></div>
+</div>
+<div id="feedback" role="status"></div>
+<div class="bottom"><small id="status"></small><button class="push" id="next">다음 곡 →</button><button class="primary" id="reveal" disabled>모델 공개</button></div>
+<section id="results" hidden><h2>내가 매긴 점수</h2><p id="winner"></p><div class="table" id="table"></div><a download="비 오는 창가-청취기록.json" id="export">평가와 모델 정보 저장 ↓</a></section>
+<footer>곡을 바꿨다가 돌아오면 듣던 위치에서 이어져요. 이 브라우저에 평가가 자동 저장돼요. 여섯 곡의 네 항목을 모두 채운 뒤 모델명을 공개할 수 있어요.</footer>
+</main>
+<dialog id="confirm"><h2>어떤 모델이 불렀을까요?</h2><p>공개하면 블라인드 평가가 끝나고 점수와 메모가 확정돼요. 공개한 뒤에도 여섯 곡을 다시 들을 수 있어요.</p><div class="row"><button class="push" id="cancel">더 듣기</button><button class="primary" id="open">평가 확정하고 공개</button></div></dialog>
+<script src="app.js"></script></body></html>

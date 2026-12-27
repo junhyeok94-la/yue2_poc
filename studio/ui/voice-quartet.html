@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미정 · 태연 v5 비교 듣기</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e28;--green:#007451;--line:#dfe9e4;--muted:#586e65}
+body{margin:0;background:#f6f9f7;color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:850px;margin:auto;padding:clamp(22px,5vh,60px) 20px}
+.row,header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:24px}a{color:var(--green);text-decoration:none;font-weight:bold}
+header a{font-size:20px;letter-spacing:-1px}header span,small,#time,footer,p{font-size:13px;color:var(--muted)}
+h1,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h1 span{font-size:15px;color:var(--green);vertical-align:middle;margin-left:10px;letter-spacing:0}
+section{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 20px #12342605}
+button{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font:inherit;font-weight:600;color:inherit;background:white;border-radius:11px;border:1px solid var(--line);padding:9px 14px}
+button:hover{border-color:#71ad96}button[aria-pressed=true]{background:#ebf7f1;border-color:var(--green);color:var(--green)}
+button:disabled{opacity:.45;cursor:wait}.push{margin-left:auto}
+.tabs{border-radius:12px;background:#f0f5f2;padding:4px;display:flex;gap:2px}
+.tabs button{background:transparent;border:0;font-size:13px;padding:8px 12px}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #0001}
+#plot{position:relative;margin:18px 0 12px;border-radius:10px;overflow:hidden;background:#f5f9f7}
+canvas{width:100%;display:block;height:106px}
+input[type=range]{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#plot:focus-within{outline:2px solid var(--green)}
+#play{background:var(--green);color:white;min-width:96px;justify-content:center}
+#time{font-variant-numeric:tabular-nums}
+nav{margin:18px 0 6px;gap:6px}nav button{font-size:13px;padding:8px 12px}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 14px}
+#options button{text-align:left;padding:16px;min-height:86px}
+#options small{display:block;font-weight:400;margin-top:2px}
+b{font-size:18px;display:grid;place-items:center;background:#edf4f0;border-radius:12px;width:42px;height:42px;flex:none}
+[aria-pressed=true] b{background:var(--green);color:white}
+footer{margin-top:16px;padding:0 4px}
+#download{border-bottom:1px solid var(--green);font-size:14px}
+#status{margin-top:10px}#status:empty{display:none}
+@media(max-width:620px){
+ main{padding:17px 12px}#options{grid-template-columns:1fr;gap:7px;margin:14px 0}
+ #options button{min-height:0;padding:10px 12px;font-size:14px}
+ header{margin-bottom:14px}canvas{height:72px}#download{margin-left:0}
+ nav button,.tabs button{font-size:12px;padding:7px 9px}
+ h1{font-size:24px}h1 span{font-size:13px}#plot{margin-top:12px}
+ .row{gap:9px}footer{gap:6px}footer .push{display:none}
+}
+</style>
+<main>
+<header><a href="/">한 소절</a><span>보컬 비교 청취</span></header>
+<section>
+<div class="row">
+<h1 id="song">미정 <span>태연 v5</span></h1>
+<div class="tabs push"><button id="full" aria-pressed="true">전체 믹스</button><button id="solo" aria-pressed="false">보컬만</button></div>
+</div>
+<div id="plot"><canvas></canvas><input id="seek" type="range" min="0" max="74" step="0.01" value="0" aria-label="재생 위치"></div>
+<div class="row">
+<button id="play" disabled>▶ 재생</button><span id="time">0:00 / 1:14</span>
+<a class="push" id="download" href="A.wav" download>선택한 WAV 저장 ↓</a>
+</div>
+<nav aria-label="구간 재생">
+<button data-section="all" aria-pressed="true">처음부터</button>
+<button data-section="chorus">후렴 반복</button>
+<button data-section="bridge">브리지 반복</button>
+</nav>
+<p id="hint">브리지에서 “눈이 내리면 모든 게 지워질까”를 비교해 보세요.</p>
+<div id="options">
+<button data-id="A" aria-pressed="true"><b>A</b><span>전체 보컬 변환<small>현재 방식 · 음높이 보정</small></span></button>
+<button data-id="B"><b>B</b><span>원래 코러스 유지<small>메인만 태연 v5로 변환</small></span></button>
+<button data-id="C"><b>C</b><span>코러스까지 변환<small>메인과 화음을 각각 태연 v5로 변환</small></span></button>
+<button data-id="D"><b>D</b><span>새 화음 편곡<small>태연 v5 메인에 새로 쓴 상·하성부 추가</small></span></button>
+</div>
+<p>재생 중 A–D를 누르면 같은 위치에서 전환돼요. 브리지의 주선율과 화음은 겹친 소리에서 추정했어요.</p>
+<p id="status" role="status">음원을 준비하고 있어요…</p>
+</section>
+<footer><span>44.1 kHz · WAV　/　믹스 −16 LUFS　/　보컬 −19 LUFS</span><span class="push">1–4 전환　·　Space 재생</span></footer>
+</main>
+<script src="player.js"></script>
+</html>

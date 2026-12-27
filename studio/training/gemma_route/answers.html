@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한 소절 · 음악 디렉 비교</title>
+<style>
+*{box-sizing:border-box}body{--green:#007552;--ink:#152b25;--line:#dce6e1;margin:0 auto;padding:32px 4% 70px;max-width:1200px;color:var(--ink);background:#fff;font:15px/1.65 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.055em;margin:12px 0}h2{font-size:21px;letter-spacing:-.035em}h3{font-size:16px}
+small,summary,.soft{font-size:13px;color:#526960}strong,b,.green{color:var(--green)}button,select,input{appearance:auto;color:inherit;font:inherit;font-size:14px;padding:8px 13px;background:white;border:1px solid #ccdcd4;border-radius:10px;max-width:100%}button,select,summary{cursor:pointer}
+button.active{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.38;cursor:default}input{flex:1;min-width:145px}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6eb9a3}
+.stats,.grid,.metric{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 12px}
+.stats>div{background:#eef7f3;padding:18px 20px;border-radius:13px}.value{font-size:23px;display:block;font-weight:bold;letter-spacing:-.05em}
+nav{padding:20px 0;border-bottom:1px solid var(--line)}#picker{width:100%;font-weight:bold}#browse{margin:20px 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+#prompt{margin:20px 0}#prompt h2{margin:5px 0}article{border:1px solid var(--line);padding:20px;border-radius:15px;min-width:0}
+article h3{margin-bottom:8px}article p,.lyric{white-space:pre-wrap}.lyric{padding:14px 16px;margin:14px 0;background:#f6f8f7;border-radius:9px;line-height:1.75}article details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details p{font-size:14px;margin-top:8px}
+.label{margin:14px 0 5px;font-weight:bold;color:var(--green);font-size:13px}#take{padding:17px 20px;margin-top:16px;border-left:3px solid var(--green);background:#f2f8f5}#take p{margin-top:4px}
+#vote{justify-content:center;margin:18px 0}.foot{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.bar{height:7px;background:#e7efeb;border-radius:5px;margin:8px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:#007552}
+.metric{margin:12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:720px){body{padding:20px 4%}.grid,.stats{grid-template-columns:1fr}.stats>div{padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}.value{font-size:18px}article{padding:15px}#browse{gap:5px}#browse button{padding:8px}h2{font-size:18px}.metric{grid-template-columns:1fr;gap:3px}}
+</style>
+<header><b>한 소절　/　작업실 실험</b><small>Gemma 4 12B　·　도구 선택 LoRA</small></header>
+<h1>음악 디렉에 어떻게 답했을까?</h1>
+<div class="row"><div class="row"><button id="plain">학습 전후</button><button id="blind">블라인드</button><button id="control">검색 효과 6건</button></div><small id="progress"></small></div>
+<div id="overview"></div>
+<nav><select id="category" aria-label="요청 유형"><option value="">요청 전체</option><option value="lyrics">작사</option><option value="production">프로듀싱</option><option value="both">복합 디렉</option><option value="none">검색 생략</option></select>
+<select id="change" aria-label="점수 변화"><option value="">변화 전체</option><option value="up">개선</option><option value="down">하락</option><option value="same">동점</option><option value="route">검색 경로 변경</option></select>
+<input id="search" type="search" placeholder="디렉 검색" aria-label="디렉 검색"><small id="count"></small></nav>
+<div class="row" id="browse"><button id="prev">이전</button><select id="picker" aria-label="문항 선택"></select><button id="next">다음</button></div>
+<div id="prompt"></div><div id="pair" class="grid"></div><div id="vote" class="row"></div><div id="take"></div>
+<div class="foot"><details><summary>평가 방법과 한계</summary>
+<p>기존 32문항의 요청, 곡 메모와 선택 행을 사용했어요. 이전 대화와 원고가 없는 요청에는 임의로 내용을 보충하지 않았어요. 답변은 작업실 코드와 실제 작사 라이브러리, 교재 5권의 로컬 색인으로 생성했어요. 24건만 음악적 평가 대상으로 삼았고 검색 생략 8건은 맥락 대응을 따로 점검했어요.</p>
+<p>같은 로컬 llama-server에서 어댑터 강도를 0과 1로 바꿔 도구 선택과 답변에 모두 적용했어요. 온도 0, 시드 124로 고정했어요. 앱의 평소 Ollama 설정과는 차이가 있어요. 어댑터는 검색 경로만 학습했어요. 실제 작업 모드를 자동으로 판정하므로 이전 도구 단독 실험과 입력이 달라질 수 있어요.</p>
+<p>Codex가 문항별 두 답변을 읽고 요청 충족, 음악적 구체성, 자료 활용에 각각 0~2점을 매겼어요. 0점은 누락 또는 오류, 1점은 부분 충족, 2점은 구체적인 충족이에요. 자료 활용은 검색 결과에 담긴 기법과 실제 표현의 연결을 봤어요. 검색 결과만 붙어 있는 경우에는 점수를 주지 않았어요. 검색 생략 비교 6건은 학습 전 모델로 진행했어요. 점수는 한 번의 생성에 대한 편집 평가예요. 음원 청취나 다수의 전문가 평가는 진행하지 않았어요.</p></details></div>
+<script>
+const {rows,totals:t}=__BUNDLE__;
+const $=k=>document.getElementById(k), labels={lyrics:'작사',production:'교재',both:'작사 + 교재',none:'검색 생략'},sum=a=>a.reduce((x,y)=>x+y,0);
+const names=['요청 충족','음악적 구체성','자료 활용'];
+let mode='plain',list=rows,index=0,votes={};
+function put(p,tag,text,cls=''){const e=document.createElement(tag);e.textContent=text;e.className=cls;p.append(e);return e}
+function button(p,text,f,active=false){const b=put(p,'button',text,active?'active':'');b.onclick=f}
+function overview(){
+ const el=$('overview');el.replaceChildren();
+ for(const k of ['plain','blind','control'])$(k).className=k===mode?'active':'';
+ $('change').hidden=mode!=='plain';
+ if(mode==='blind'){
+   put(el,'p','문항마다 A와 B의 순서를 섞었어요. 마음에 드는 답변을 선택하면 해당 문항의 모델과 평가가 공개돼요. 선택은 이 창에서만 유지돼요.','soft');
+   return;
+ }
+ if(mode==='control'){put(el,'p','학습 전 Gemma로 비교했어요. 왼쪽은 검색을 생략했고 오른쪽은 모델이 직접 검색 도구를 골랐어요.','soft');return}
+ const stats=put(el,'div','','stats');
+ function item(name,val){const d=put(stats,'div','');put(d,'small',name);put(d,'div',val,'value')}
+ item('음악 디렉 평균 · 6점 만점',[t.before,t.after].map(x=>(sum(x.metrics)/24).toFixed(2)).join(' → '));
+ item('음악 디렉 24건','개선 '+t.better+' · 동점 '+t.tied+' · 하락 '+t.worse);
+ item('도구 선택 정답 · 32건',t.before.routes+' → '+t.after.routes);
+ const details=put(el,'details','');put(details,'summary','항목별 점수와 실제 검색 건수');
+ const metrics=put(details,'div','','metric');
+ names.forEach((n,i)=>{const p=put(metrics,'div','');put(p,'b',n+'　'+t.before.metrics[i]+' → '+t.after.metrics[i]+' / 48');put(put(p,'div','','bar'),'i','').style.width=t.after.metrics[i]/48*100+'%'});
+ for(const [n,s] of [['학습 전',t.before],['학습 후',t.after]])put(details,'p',n+'　'+['search_lyrics','search_production'].map((k,i)=>(i?'교재':'작사')+' '+s.requested[k]+'건 호출 중 '+s.returned[k]+'건에서 자료 확인').join(' · '));
+}
+function card(p,side,label,shown){
+ const s=p[side],a=s.answer,box=put($('pair'),'article','');
+ put(box,'h3',label,'green');
+ if(shown)put(box,'small',labels[s.route]+(s.planner==='optout'?' · 사용자 요청':s.planner==='control'?' · 비교용':'')+(p.scores[side]?.length&&mode!=='control'?'　'+sum(p.scores[side])+' / 6':''));
+ put(box,'p',a.reply);
+ if(a.lyrics)put(box,'div',a.lyrics,'lyric');
+ for(const v of (a.arrangement||[])){put(box,'div',v.part,'label');put(box,'p',v.cue)}
+ if(a.plan){put(box,'div',a.plan.part,'label');put(box,'p',[a.plan.brief,a.plan.cue].join(' '))}
+ if(a.style)put(box,'p',a.style,'soft');
+ const prod=[a.production?.principle,a.production?.idea].filter(Boolean);
+ if(prod.length){put(box,'div','프로듀싱 메모','label');put(box,'p',prod.join(' '))}
+ if(shown&&s.calls.length){
+   const d=put(box,'details','');put(d,'summary','실제 검색 자료 '+s.refs.length+'건');
+   for(const x of s.refs){put(d,'div',x.name,'label');put(d,'p',[x.effect,x.body].filter(Boolean).join(' '))}
+   for(const c of s.calls)if(!c.hits)put(d,'p',(c.name==='search_lyrics'?'작사':'교재')+' 자료를 찾지 못했어요.');
+ }
+ if(shown&&mode!=='control'&&p.scores[side].length)put(box,'p',p.scores[side].map((x,i)=>names[i]+' '+x).join(' · '),'soft');
+}
+function draw(){
+ const p=list[index],v=$('vote'),result=$('take');
+ for(const e of [v,result,$('pair'),$('prompt')])e.replaceChildren();
+ result.hidden=true;
+ $('picker').selectedIndex=index;$('prev').disabled=index===0;$('next').disabled=index>=list.length-1;
+ $('count').textContent=list.length+'건';
+ const tally=Object.values(votes);
+ $('progress').textContent=mode==='blind'?'선택 '+tally.length+' / 32':'';
+ if(!p){put($('prompt'),'p','해당하는 문항이 없어요. 검색어나 필터를 바꿔 보세요.');return}
+ const show=mode!=='blind'||!!votes[p.num];
+ put($('prompt'),'small',String(p.num).padStart(2,'0')+(show?'　·　기대 경로　'+labels[p.target]:''));
+ put($('prompt'),'h2',p.question);put($('prompt'),'p','곡 메모　'+p.note+(p.line?'　/　선택행　'+p.line:''),'soft');
+ const order=mode==='blind'?p.order:mode==='control'?{'검색 생략':'control','검색 사용':'before'}:{'학습 전':'before','학습 후':'after'};
+ for(const [name,k] of Object.entries(order))card(p,k,name+(mode==='blind'&&show?' · '+(k==='before'?'학습 전':'학습 후'):''),show);
+ if(mode==='blind'){
+  for(const [n,key] of [['A 선호',p.order.A],['비슷해요','tie'],['B 선호',p.order.B]])button(v,n,()=>{votes[p.num]=key;draw()},votes[p.num]===key);
+  if(show){button(v,'선택 취소',()=>{delete votes[p.num];draw()});put(v,'small',['학습 전','동률','학습 후'].map((s,i)=>s+' '+tally.filter(x=>x===['before','tie','after'][i]).length).join(' · '))}
+ }
+ if(show){result.hidden=false;put(result,'b',mode==='control'?'검색 영향':p.target==='none'?'대화 맥락 점검':'편집 평가');put(result,'p',mode==='control'?p.controlNote:p.comment)}
+}
+function filter(){
+ const k=$('change').value,q=$('search').value.toLowerCase(),c=$('category').value;
+ list=rows.filter(p=>(mode!=='control'||p.control)&&(!c||p.target===c)&&p.question.toLowerCase().includes(q)&&(mode!=='plain'||!k||(k==='route'?p.before.route!==p.after.route:p.target!=='none'&&(k==='up'?p.delta>0:k==='down'?p.delta<0:!p.delta))));
+ const sel=$('picker');sel.replaceChildren();for(const p of list)put(sel,'option',String(p.num).padStart(2,'0')+'　'+p.question);
+ index=0;draw();
+}
+for(const k of ['plain','blind','control'])$(k).onclick=()=>{mode=k;for(const x of ['category','change','search'])$(x).value='';overview();filter()};
+$('prev').onclick=()=>{if(index>0)index--;draw()};$('next').onclick=()=>{if(index+1<list.length)index++;draw()};
+$('picker').onchange=e=>{index=e.target.selectedIndex;draw()};
+$('category').onchange=$('change').onchange=$('search').oninput=filter;overview();filter();
+</script></html>
